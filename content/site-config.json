@@ -1,0 +1,58 @@
+{
+  "temple": {
+    "name": "श्री राम जानकी मंदिर",
+    "subtitle": "खेड़ी, खण्डवा (म.प्र.)",
+    "shortLocation": "खेड़ी, खण्डवा, म.प्र.",
+    "fullAddress": "श्री राम जानकी मंदिर\nखेड़ी, खण्डवा\nमध्य प्रदेश",
+    "description": "खेड़ी, खण्डवा में स्थित यह पावन मंदिर भक्तों के लिए आध्यात्मिक शांति और भक्ति का केंद्र है।",
+    "darshanHours": "सुबह 5:00 बजे से\nरात 9:00 बजे तक",
+    "logo": "gallery/applogo.png",
+    "welcomeAudio": "shankh.mp3"
+  },
+  "timings": [
+    {
+      "id": "pratah",
+      "label": "प्रातः आरती",
+      "shortTime": "सुबह 5:00 बजे",
+      "fullTime": "प्रतिदिन सुबह 5:00 बजे",
+      "description": "दिन की शुरुआत भगवान की आरती से करें और आशीर्वाद प्राप्त करें।",
+      "icon": "fas fa-sun",
+      "link": "pratahaarti.html"
+    },
+    {
+      "id": "sandhya",
+      "label": "संध्या आरती",
+      "shortTime": "शाम 7:30 - 8:00",
+      "fullTime": "प्रतिदिन शाम 7:30 - 8:00 बजे",
+      "description": "शाम की आरती में शामिल होकर दिनभर की थकान और तनाव दूर करें।",
+      "icon": "fas fa-cloud-moon",
+      "link": "sandhya.html"
+    },
+    {
+      "id": "sunderkand",
+      "label": "सुन्दरकाण्ड पाठ",
+      "shortTime": "मंगलवार शाम 6:00",
+      "fullTime": "प्रत्येक मंगलवार शाम 6:00 बजे",
+      "description": "हर मंगलवार सामूहिक सुन्दरकाण्ड पाठ एवं भक्तिमय संकीर्तन में शामिल हों।",
+      "icon": "fas fa-book-open",
+      "link": "aartisangrah.html"
+    }
+  ],
+  "links": {
+    "instagram": "https://www.instagram.com/shreeramjanakimandirkhedi?igsh=d3RnYnZqNzcwbDA4",
+    "facebook": "https://m.facebook.com/113578057234668/",
+    "maps": "https://maps.app.goo.gl/gtmAkqRN3Cxbq8kE8",
+    "developerName": "Kuldeep",
+    "developerUrl": "https://www.instagram.com/thekuldeep24/"
+  },
+  "futureFeatures": {
+    "enableLogin": false,
+    "enableDonation": false,
+    "donationLabel": "दान सेवा",
+    "donationUrl": ""
+  },
+  "footer": {
+    "chant": "🙏‼️ जय श्री सीताराम ‼️🙏",
+    "copyright": "श्री राम जानकी मंदिर, खेड़ी | © 2026 सर्वाधिकार सुरक्षित"
+  }
+}

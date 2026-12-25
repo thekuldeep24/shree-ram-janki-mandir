@@ -1,0 +1,117 @@
+{
+  "_guide": "Nayi photo add karne ke liye photo ko 'gallery/' folder me daalein, tools/optimize-gallery.bat chalayein, aur yahan uski category me entry add karein.",
+  "homeDarshan": [
+    {
+      "src": "gallery/ramji.jpg",
+      "title": "🙏 श्रीराम दरबार 🙏",
+      "alt": "भगवान श्रीराम दर्शन - श्री राम जानकी मंदिर, खेड़ी, खण्डवा",
+      "icon": "fas fa-om"
+    },
+    {
+      "src": "gallery/mahadev.jpg",
+      "title": "🙏 भोले बाबा 🙏",
+      "alt": "भोले बाबा महादेव दर्शन - श्री राम जानकी मंदिर, खेड़ी",
+      "icon": "fas fa-om"
+    },
+    {
+      "src": "gallery/krishna.jpg",
+      "title": "🙏 श्री गोपाल कृष्ण भगवान 🙏",
+      "alt": "श्री कृष्ण भगवान दर्शन - श्री राम जानकी मंदिर, खेड़ी",
+      "icon": "fas fa-feather-alt"
+    }
+  ],
+  "featured": [
+    {
+      "src": "gallery/ramji.jpg",
+      "title": "🙏 भगवान श्रीराम 🙏",
+      "caption": "🙏 भगवान श्रीराम 🙏",
+      "alt": "भगवान श्रीराम"
+    },
+    {
+      "src": "gallery/mahadev.jpg",
+      "title": "🙏 भोले बाबा 🙏",
+      "caption": "🙏 भोले बाबा / महादेव 🙏",
+      "alt": "महादेव"
+    },
+    {
+      "src": "gallery/krishna.jpg",
+      "title": "🙏 श्री गोपाल कृष्ण भगवान 🙏",
+      "caption": "🙏 श्री गोपाल कृष्ण भगवान 🙏",
+      "alt": "कृष्ण"
+    },
+    {
+      "src": "gallery/gurudev.jpg",
+      "title": "🙏 महंत श्री 108 रामदास जी महाराज 🙏",
+      "caption": "🙏 गुरुदेव महंत श्री 108 रामदास जी महाराज 🙏",
+      "alt": "गुरुदेव"
+    }
+  ],
+  "categories": [
+    {
+      "id": "pramukh",
+      "title": "प्रमुख छवियाँ",
+      "icon": "fas fa-star",
+      "photos": [
+        { "src": "gallery/pramukh-1.jpg", "caption": "प्रमुख छवि - 1" },
+        { "src": "gallery/pramukh-2.jpg", "caption": "प्रमुख छवि - 2" },
+        { "src": "gallery/pramukh-3.jpg", "caption": "प्रमुख छवि - 3" },
+        { "src": "gallery/pramukh-4.jpg", "caption": "प्रमुख छवि - 4" }
+      ]
+    },
+    {
+      "id": "mandir",
+      "title": "मंदिर परिसर",
+      "icon": "fas fa-place-of-worship",
+      "photos": [
+        { "src": "gallery/mandir-1.jpg", "caption": "मंदिर का मुख्य द्वार" },
+        { "src": "gallery/mandir-2.jpg", "caption": "मंदिर परिसर" }
+      ]
+    },
+    {
+      "id": "diwali",
+      "title": "दीपावली",
+      "icon": "fas fa-dharmachakra",
+      "photos": [
+        { "src": "gallery/diwali-1.jpg", "caption": "दीपावली उत्सव - 1" },
+        { "src": "gallery/diwali-2.jpg", "caption": "दीपावली उत्सव - 2" },
+        { "src": "gallery/diwali-3.jpg", "caption": "दीपावली उत्सव - 3" },
+        { "src": "gallery/diwali-4.jpg", "caption": "दीपावली उत्सव - 4" }
+      ]
+    },
+    {
+      "id": "navratri",
+      "title": "नवरात्रि",
+      "icon": "fas fa-fire",
+      "photos": [
+        { "src": "gallery/navratri-1.jpg", "caption": "नवरात्रि उत्सव - 1" },
+        { "src": "gallery/navratri-2.jpg", "caption": "नवरात्रि उत्सव - 2" }
+      ]
+    },
+    {
+      "id": "ramnavami",
+      "title": "रामनवमी उत्सव",
+      "icon": "fas fa-calendar-day",
+      "photos": [
+        { "src": "gallery/ramnavami-1.jpg", "caption": "रामनवमी उत्सव - 1" },
+        { "src": "gallery/ramnavami-2.jpg", "caption": "रामनवमी उत्सव - 2" }
+      ]
+    },
+    {
+      "id": "festivals",
+      "title": "अन्य त्योहार",
+      "icon": "fas fa-images",
+      "photos": [
+        { "src": "gallery/fest-1.jpg", "caption": "होली उत्सव" },
+        { "src": "gallery/fest-2.jpg", "caption": "जन्माष्टमी / गणेश उत्सव" },
+        { "src": "gallery/fest-3.jpg", "caption": "महाशिवरात्रि" },
+        { "src": "gallery/fest-4.jpg", "caption": "अन्य उत्सव" }
+      ]
+    }
+  ],
+  "wallpapers": [
+    { "src": "gallery/wallpaper-1.jpg", "title": "मंदिर वॉलपेपर 1" },
+    { "src": "gallery/wallpaper-2.jpg", "title": "मंदिर वॉलपेपर 2" },
+    { "src": "gallery/wallpaper-3.jpg", "title": "मंदिर वॉलपेपर 3" },
+    { "src": "gallery/wallpaper-4.jpg", "title": "मंदिर वॉलपेपर 4" }
+  ]
+}

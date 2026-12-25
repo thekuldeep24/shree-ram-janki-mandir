@@ -1,0 +1,95 @@
+{
+  "_guide": "Nayi Katha ya Bhajan add karne ke liye bas neeche list me ek item add karein.",
+  "sections": [
+    {
+      "title": "दिव्य कथाएँ",
+      "note": "इन कथाओं को सुनने के लिए क्लिक करें",
+      "items": [
+        {
+          "title": "श्री राम कथा",
+          "speaker": "- राजन जी महाराज",
+          "icon": "fas fa-om",
+          "url": "https://www.youtube.com/playlist?list=PLeLHfXtG9AvyzlQXsSu8547uR8_d5AX9M"
+        },
+        {
+          "title": "शिव पुराण कथा",
+          "speaker": "- पंडित प्रदीप मिश्रा जी",
+          "icon": "fas fa-om",
+          "url": "https://www.youtube.com/playlist?list=PLrppGV3_1VbHQODbkqEJetwuFKL65ApX6"
+        },
+        {
+          "title": "श्रीमद्भागवत कथा",
+          "speaker": "भगवान कृष्ण की लीलाएँ",
+          "icon": "fas fa-feather-alt",
+          "url": "https://www.youtube.com/playlist?list=PLqzU3NUEL97kYoR_zcOmLsumRv9nwzRtg"
+        },
+        {
+          "title": "दुर्गा सप्तशती",
+          "speaker": "माँ दुर्गा की महिमा",
+          "icon": "fas fa-star",
+          "url": "https://www.youtube.com/watch?v=QSsTBLO2X0w"
+        },
+        {
+          "title": "हनुमान जी की कथा",
+          "speaker": "- राजन जी महाराज",
+          "icon": "fas fa-fist-raised",
+          "url": "https://www.youtube.com/watch?v=e_e8A3ICPtA"
+        },
+        {
+          "title": "सुन्दरकाण्ड कथा",
+          "speaker": "- राजन जी महाराज",
+          "icon": "fas fa-book-open",
+          "url": "https://www.youtube.com/watch?v=eUsRkSoqlvw"
+        }
+      ]
+    },
+    {
+      "title": "लोकप्रिय भजन",
+      "note": "भजन सुनने के लिए क्लिक करें",
+      "items": [
+        {
+          "title": "प्रभु श्रीरामचंद्र जी के भजन",
+          "speaker": "- राजन जी महाराज",
+          "icon": "fas fa-music",
+          "url": "https://www.youtube.com/watch?v=jn6-aksVArQ"
+        },
+        {
+          "title": "आई गए रघुनंदन",
+          "speaker": "- राजन जी महाराज",
+          "icon": "fas fa-music",
+          "url": "https://www.youtube.com/watch?v=Uv1kkNL88lA"
+        },
+        {
+          "title": "कैलाश के निवासी",
+          "speaker": "- राजन जी महाराज",
+          "icon": "fas fa-music",
+          "url": "https://www.youtube.com/watch?v=yIPfir7Lw2A"
+        },
+        {
+          "title": "श्रीकृष्ण भजन",
+          "speaker": "- उपासना मेहता",
+          "icon": "fas fa-music",
+          "url": "https://www.youtube.com/watch?v=G6n2s37wXAQ"
+        },
+        {
+          "title": "शिवजी के भजन",
+          "speaker": "- हंसराज रघुवंशी",
+          "icon": "fas fa-music",
+          "url": "https://www.youtube.com/watch?v=9nk4Wk5MliQ"
+        },
+        {
+          "title": "सिंगाजी महाराज के भजन",
+          "speaker": "- अश्विन यदुवंशी जी",
+          "icon": "fas fa-music",
+          "url": "https://www.youtube.com/watch?v=7S2z_oTRPEk"
+        },
+        {
+          "title": "जय श्री गणेश",
+          "speaker": "- सम्मिलित",
+          "icon": "fas fa-music",
+          "url": "https://www.youtube.com/watch?v=UlJ1rst725Y"
+        }
+      ]
+    }
+  ]
+}

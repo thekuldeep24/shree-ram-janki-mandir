@@ -1,0 +1,12 @@
+{
+  "_guide": "Har page ke liye .txt ya .docx file add kar sakte hain. Nayi .docx Word file 'content/aarti/' me daalkar yahan filename add karein.",
+  "pratah": [
+    "content/aarti/pratah.txt"
+  ],
+  "sandhya": [
+    "content/aarti/sandhya.txt"
+  ],
+  "sangrah": [
+    "content/aarti/sangrah.txt"
+  ]
+}
