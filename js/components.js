@@ -1,5 +1,5 @@
 // ============================================
-// Shared Header, Footer & Site Config Loader
+// Shared Header, Footer, Mobile Bottom Nav, Reading Progress & PWA
 // Shree Ram Janki Mandir, Khedi, Khandwa
 // ============================================
 
@@ -47,6 +47,14 @@
         { href: 'gyaan.html', label: 'धार्मिक ज्ञान' }
     ];
 
+    const BOTTOM_NAV_ITEMS = [
+        { href: 'index.html', label: 'मुख्य', icon: 'fas fa-home' },
+        { href: 'pratahaarti.html', label: 'प्रातः', icon: 'fas fa-sun' },
+        { href: 'sandhya.html', label: 'संध्या', icon: 'fas fa-cloud-moon' },
+        { href: 'aartisangrah.html', label: 'संग्रह', icon: 'fas fa-book-open' },
+        { href: 'gallery.html', label: 'गैलरी', icon: 'fas fa-images' }
+    ];
+
     function getCurrentPage() {
         const path = window.location.pathname.split('/').pop();
         return path && path.endsWith('.html') ? path : 'index.html';
@@ -58,6 +66,20 @@
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
+    }
+
+    function renderReadingProgress() {
+        if (document.getElementById('readingProgress')) return;
+        const bar = document.createElement('div');
+        bar.className = 'reading-progress';
+        bar.id = 'readingProgress';
+        document.body.prepend(bar);
+
+        window.addEventListener('scroll', () => {
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+            bar.style.width = pct + '%';
+        }, { passive: true });
     }
 
     function renderHeader(cfg) {
@@ -165,17 +187,80 @@
         `;
     }
 
+    function renderMobileBottomNav() {
+        if (document.getElementById('mobileBottomNav')) return;
+        const currentPage = getCurrentPage();
+        const nav = document.createElement('nav');
+        nav.className = 'mobile-bottom-nav';
+        nav.id = 'mobileBottomNav';
+        nav.setAttribute('aria-label', 'मोबाइल नेविगेशन');
+
+        nav.innerHTML = BOTTOM_NAV_ITEMS.map(item => {
+            const active = item.href === currentPage ? ' active' : '';
+            return `<a href="${item.href}" class="bottom-nav-item${active}"><i class="${item.icon}"></i><span>${item.label}</span></a>`;
+        }).join('');
+
+        document.body.appendChild(nav);
+    }
+
+    function setupPWA() {
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            });
+        }
+
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            if (localStorage.getItem('pwaDismissed') === '1') return;
+            deferredPrompt = e;
+
+            if (document.getElementById('pwaInstallBanner')) return;
+            const banner = document.createElement('div');
+            banner.className = 'pwa-install-banner';
+            banner.id = 'pwaInstallBanner';
+            banner.innerHTML = `
+                <img src="gallery/applogo.png" alt="श्री राम जानकी मंदिर">
+                <div class="pwa-install-text">
+                    <h4>होम स्क्रीन पर जोड़ें</h4>
+                    <p>बिना APK के ऐप जैसा अनुभव और ऑफ़लाइन आरती</p>
+                </div>
+                <div class="pwa-install-actions">
+                    <button type="button" class="pwa-btn-install" id="pwaInstallBtn">इंस्टॉल</button>
+                    <button type="button" class="pwa-btn-close" id="pwaDismissBtn" aria-label="बंद करें">&times;</button>
+                </div>
+            `;
+            document.body.appendChild(banner);
+
+            document.getElementById('pwaInstallBtn')?.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                banner.remove();
+            });
+
+            document.getElementById('pwaDismissBtn')?.addEventListener('click', () => {
+                localStorage.setItem('pwaDismissed', '1');
+                banner.remove();
+            });
+        });
+    }
+
     // Render synchronously immediately to avoid layout shift
+    renderReadingProgress();
     renderHeader(DEFAULT_CONFIG);
     renderFooter(DEFAULT_CONFIG);
+    renderMobileBottomNav();
+    setupPWA();
 
-    // Fetch live site-config.json so edits in content/site-config.json apply everywhere
+    // Fetch live site-config.json so edits apply everywhere
     window.SiteConfigPromise = fetch('content/site-config.json?v=' + Date.now())
         .then(res => (res.ok ? res.json() : DEFAULT_CONFIG))
         .then(cfg => {
             window.SiteConfig = cfg;
             renderFooter(cfg);
-            // Update header logo/subtitle/future buttons if customized
             const logoTitle = document.querySelector('#site-header .logo-text h1');
             const logoSub = document.querySelector('#site-header .logo-subtitle');
             if (logoTitle && cfg.temple?.name) logoTitle.textContent = cfg.temple.name;

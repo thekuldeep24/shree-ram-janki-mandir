@@ -3,10 +3,10 @@
 // ============================================
 window.addEventListener('load', () => {
     createParticles();
-    playShankhSound();
+    playShankhOnHome();
     if (typeof AOS !== 'undefined') {
         AOS.init({
-            duration: 600,
+            duration: 650,
             easing: 'ease-out-cubic',
             once: true,
             offset: 30,
@@ -120,7 +120,7 @@ if (hamburger && navMenu) {
 const header = document.getElementById('header');
 if (header) {
     window.addEventListener('scroll', () => {
-        header.classList.toggle('scrolled', window.scrollY > 80);
+        header.classList.toggle('scrolled', window.scrollY > 40);
     }, { passive: true });
 }
 
@@ -157,24 +157,26 @@ document.addEventListener('click', function (e) {
 });
 
 // ============================================
-// Particle Effect (Home Hero)
+// Golden Floating Particles (Home Hero)
 // ============================================
 function createParticles() {
     const container = document.getElementById('particles');
     if (!container) return;
 
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 26; i++) {
         const particle = document.createElement('div');
-        const size = Math.random() * 5 + 2;
+        const size = Math.random() * 5 + 2.5;
+        const isGold = i % 3 === 0;
         particle.style.cssText = `
             position: absolute;
             width: ${size}px;
             height: ${size}px;
-            background: rgba(255, 255, 255, ${Math.random() * 0.35 + 0.1});
+            background: ${isGold ? 'rgba(255, 224, 130, 0.65)' : `rgba(255, 255, 255, ${Math.random() * 0.4 + 0.15})`};
+            box-shadow: ${isGold ? '0 0 8px rgba(255, 214, 102, 0.7)' : 'none'};
             border-radius: 50%;
             left: ${Math.random() * 100}%;
             top: ${Math.random() * 100}%;
-            animation: floatParticle ${Math.random() * 8 + 8}s ${Math.random() * 4}s infinite ease-in-out;
+            animation: floatParticle ${Math.random() * 7 + 7}s ${Math.random() * 4}s infinite ease-in-out;
             pointer-events: none;
         `;
         container.appendChild(particle);
@@ -184,20 +186,20 @@ function createParticles() {
 const particleKeyframes = document.createElement('style');
 particleKeyframes.textContent = `
     @keyframes floatParticle {
-        0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.3; }
-        25% { transform: translate(12px, -20px) scale(1.4); opacity: 0.6; }
-        50% { transform: translate(-6px, -35px) scale(1); opacity: 0.3; }
-        75% { transform: translate(-16px, -12px) scale(1.2); opacity: 0.5; }
+        0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.25; }
+        25% { transform: translate(12px, -22px) scale(1.45); opacity: 0.75; }
+        50% { transform: translate(-8px, -40px) scale(1); opacity: 0.35; }
+        75% { transform: translate(-16px, -14px) scale(1.25); opacity: 0.6; }
     }
 `;
 document.head.appendChild(particleKeyframes);
 
 // ============================================
-// Welcome Audio (Shankh / Jai Shree Ram) on First Session Visit
+// Shankh / Welcome Sound on Every Home (index.html) Load
 // Place 'shankh.mp3' in the root folder to activate automatically.
 // ============================================
-async function playShankhSound() {
-    if (sessionStorage.getItem('shankhPlayed')) return;
+async function playShankhOnHome() {
+    if (document.body.getAttribute('data-page') !== 'home') return;
 
     let audioFile = 'shankh.mp3';
     try {
@@ -212,26 +214,37 @@ async function playShankhSound() {
     if (!audioFile) return;
 
     const shankhAudio = new Audio(audioFile);
-    shankhAudio.volume = 0.5;
+    shankhAudio.volume = 0.55;
     let audioMissing = false;
+    let played = false;
 
     shankhAudio.addEventListener('error', () => {
         audioMissing = true;
     });
 
-    shankhAudio.play().then(() => {
-        sessionStorage.setItem('shankhPlayed', 'true');
-    }).catch(() => {
-        function playOnInteraction() {
-            if (audioMissing || sessionStorage.getItem('shankhPlayed')) return;
-            shankhAudio.play().then(() => {
-                sessionStorage.setItem('shankhPlayed', 'true');
-            }).catch(() => {});
-            document.removeEventListener('click', playOnInteraction);
-            document.removeEventListener('touchstart', playOnInteraction);
+    function cleanupListeners() {
+        document.removeEventListener('click', playOnInteraction);
+        document.removeEventListener('touchstart', playOnInteraction);
+        document.removeEventListener('keydown', playOnInteraction);
+    }
+
+    function playOnInteraction() {
+        if (played || audioMissing) {
+            cleanupListeners();
+            return;
         }
+        played = true;
+        shankhAudio.play().catch(() => {});
+        cleanupListeners();
+    }
+
+    shankhAudio.play().then(() => {
+        played = true;
+    }).catch(() => {
+        // If browser blocks autoplay before user interaction, trigger on first tap/click
         document.addEventListener('click', playOnInteraction, { once: true });
         document.addEventListener('touchstart', playOnInteraction, { once: true });
+        document.addEventListener('keydown', playOnInteraction, { once: true });
     });
 }
 

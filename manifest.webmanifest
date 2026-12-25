@@ -1,0 +1,26 @@
+{
+  "name": "श्री राम जानकी मंदिर - खेड़ी, खण्डवा",
+  "short_name": "राम जानकी मंदिर",
+  "description": "श्री राम जानकी मंदिर, खेड़ी, खण्डवा — प्रातः एवं संध्या आरती, आरती संग्रह, भजन, पर्व एवं मनमोहक दर्शन।",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF8F0",
+  "theme_color": "#E85D04",
+  "lang": "hi",
+  "icons": [
+    {
+      "src": "gallery/applogo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "gallery/applogo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
