@@ -66,18 +66,15 @@ const overlay = document.createElement('div');
 overlay.className = 'nav-overlay';
 document.body.appendChild(overlay);
 
-let scrollPosition = 0;
-
 function openMenu() {
-    scrollPosition = window.scrollY;
+    const sh = document.getElementById('site-header');
+    if (sh) sh.classList.remove('header-hidden');
 
     hamburger.classList.add('active');
     navMenu.classList.add('active');
     overlay.classList.add('active');
 
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollPosition}px`;
-    document.body.style.width = '100%';
+    document.documentElement.classList.add('menu-open');
     document.body.classList.add('menu-open');
 
     navMenu.scrollTop = 0;
@@ -89,12 +86,8 @@ function closeMenu() {
     navMenu.classList.remove('active');
     overlay.classList.remove('active');
 
-    document.body.style.position = '';
-    document.body.style.top = '';
-    document.body.style.width = '';
+    document.documentElement.classList.remove('menu-open');
     document.body.classList.remove('menu-open');
-
-    window.scrollTo(0, scrollPosition);
 }
 
 window.closeMobileMenu = closeMenu;

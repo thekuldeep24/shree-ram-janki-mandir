@@ -97,6 +97,7 @@ body {
     width: 100%;
     max-width: 100vw;
     position: relative;
+    padding-top: var(--bar-height-desktop);
 }
 
 .container {
@@ -119,13 +120,14 @@ section {
 }
 
 #site-header {
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     z-index: 1000;
     width: 100%;
     view-transition-name: site-header;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: transform;
 }
 
 #site-header.header-hidden {
@@ -221,12 +223,13 @@ section {
 /* Navigation Menu (Mobile Drawer - Clean Rounded Pill Design) */
 .nav-menu {
     display: none;
-    position: fixed;
+    position: absolute;
     top: var(--bar-height-mobile);
     left: 0;
     right: 0;
     max-height: calc(100dvh - (var(--bar-height-mobile) * 2) - env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     background: var(--bg-card);
     flex-direction: column;
     gap: 8px;
@@ -363,9 +366,11 @@ section {
     display: block;
 }
 
-/* Body scroll lock */
+/* Body scroll lock (no position:fixed hack so scroll never jumps or freezes!) */
+html.menu-open,
 body.menu-open {
     overflow: hidden;
+    overscroll-behavior: none;
 }
 
 /* Desktop Navigation */
@@ -3403,6 +3408,7 @@ body {
     }
 
     body {
+        padding-top: var(--bar-height-mobile);
         padding-bottom: calc(var(--bar-height-mobile) + env(safe-area-inset-bottom, 0px));
     }
 
