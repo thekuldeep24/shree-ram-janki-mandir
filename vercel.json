@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    { "source": "/login.html", "destination": "/index.html", "permanent": true },
+    { "source": "/login", "destination": "/index.html", "permanent": true },
+    { "source": "/download.html", "destination": "/index.html", "permanent": true },
+    { "source": "/download", "destination": "/index.html", "permanent": true },
+    { "source": "/ShreeRamJankiMandir.apk", "destination": "/index.html", "permanent": true },
+    { "source": "/ShreeRamMandir.apk", "destination": "/index.html", "permanent": true }
+  ]
+}

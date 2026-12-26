@@ -25,7 +25,6 @@
             developerUrl: 'https://www.instagram.com/thekuldeep24/'
         },
         futureFeatures: {
-            enableLogin: false,
             enableDonation: false,
             donationLabel: 'दान सेवा',
             donationUrl: ''

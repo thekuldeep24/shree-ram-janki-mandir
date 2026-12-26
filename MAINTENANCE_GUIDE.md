@@ -70,13 +70,12 @@
 
 ---
 
-## 5. भविष्य में Razorpay Donation या Login कैसे जोड़ें
+## 5. भविष्य में Razorpay Donation कैसे जोड़ें
 
 - `js/components.js` और `content/site-config.json` में `futureFeatures` पहले से तैयार है:
   - जब Razorpay Payment Page / Donation पेज तैयार हो, तो `content/site-config.json` में बस इतना बदलें:
     ```json
     "futureFeatures": {
-      "enableLogin": false,
       "enableDonation": true,
       "donationLabel": "दान सेवा",
       "donationUrl": "https://rzp.io/l/your-link"
