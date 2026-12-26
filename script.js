@@ -1,18 +1,21 @@
 // ============================================
-// Initialize on Page Load
+// Initialize on DOM Ready & Page Load
 // ============================================
-window.addEventListener('load', () => {
+document.addEventListener('DOMContentLoaded', () => {
     createParticles();
-    playShankhOnHome();
     if (typeof AOS !== 'undefined') {
         AOS.init({
-            duration: 650,
+            duration: 500,
             easing: 'ease-out-cubic',
             once: true,
-            offset: 30,
+            offset: 20,
             disable: false
         });
     }
+});
+
+window.addEventListener('load', () => {
+    playShankhOnHome();
 });
 
 // ============================================
@@ -24,6 +27,7 @@ const htmlElement = document.documentElement;
 const savedTheme = localStorage.getItem('theme') || 'light';
 htmlElement.setAttribute('data-theme', savedTheme);
 updateThemeIcon(savedTheme);
+updateStatusBarColor(savedTheme);
 
 if (themeToggle) {
     themeToggle.addEventListener('click', () => {
@@ -33,6 +37,7 @@ if (themeToggle) {
         htmlElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('theme', newTheme);
         updateThemeIcon(newTheme);
+        updateStatusBarColor(newTheme);
     });
 }
 
@@ -41,6 +46,13 @@ function updateThemeIcon(theme) {
     const icon = themeToggle.querySelector('i');
     if (icon) {
         icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+    }
+}
+
+function updateStatusBarColor(theme) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+        meta.setAttribute('content', theme === 'dark' ? '#09090B' : '#FFF8F0');
     }
 }
 
@@ -72,6 +84,7 @@ function openMenu() {
 }
 
 function closeMenu() {
+    if (!hamburger || !navMenu || !navMenu.classList.contains('active')) return;
     hamburger.classList.remove('active');
     navMenu.classList.remove('active');
     overlay.classList.remove('active');
@@ -83,6 +96,8 @@ function closeMenu() {
 
     window.scrollTo(0, scrollPosition);
 }
+
+window.closeMobileMenu = closeMenu;
 
 if (hamburger && navMenu) {
     hamburger.addEventListener('click', () => {
@@ -115,12 +130,27 @@ if (hamburger && navMenu) {
 }
 
 // ============================================
-// Header Scroll Effect
+// Header Scroll Effect & Smart Auto-Hide on Scroll Down / Reveal on Scroll Up
 // ============================================
+const siteHeader = document.getElementById('site-header');
 const header = document.getElementById('header');
-if (header) {
+if (header || siteHeader) {
+    let lastScrollY = window.scrollY;
     window.addEventListener('scroll', () => {
-        header.classList.toggle('scrolled', window.scrollY > 40);
+        const currentY = window.scrollY;
+        if (header) {
+            header.classList.toggle('scrolled', currentY > 40);
+        }
+        if (siteHeader) {
+            if (currentY <= 70 || document.body.classList.contains('menu-open')) {
+                siteHeader.classList.remove('header-hidden');
+            } else if (currentY > lastScrollY + 8 && currentY > 85) {
+                siteHeader.classList.add('header-hidden');
+            } else if (currentY < lastScrollY - 6) {
+                siteHeader.classList.remove('header-hidden');
+            }
+        }
+        lastScrollY = currentY < 0 ? 0 : currentY;
     }, { passive: true });
 }
 
@@ -161,7 +191,7 @@ document.addEventListener('click', function (e) {
 // ============================================
 function createParticles() {
     const container = document.getElementById('particles');
-    if (!container) return;
+    if (!container || container.childElementCount > 0) return;
 
     for (let i = 0; i < 26; i++) {
         const particle = document.createElement('div');
@@ -248,6 +278,9 @@ async function playShankhOnHome() {
     });
 }
 
+window.initHomeParticles = createParticles;
+window.playShankhOnHome = playShankhOnHome;
+
 // ============================================
 // Gallery Lightbox Controls
 // ============================================
@@ -278,8 +311,9 @@ document.addEventListener('keydown', function (e) {
     }
 });
 
-document.getElementById('lightbox')?.addEventListener('click', function (e) {
-    if (e.target === this) {
+document.addEventListener('click', function (e) {
+    const lb = document.getElementById('lightbox');
+    if (lb && e.target === lb) {
         closeLightbox();
     }
 });

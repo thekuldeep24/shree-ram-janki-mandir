@@ -103,6 +103,7 @@
                     <div class="container">
                         <div class="nav-wrapper">
                             <a href="index.html" class="logo">
+                                <img src="gallery/applogo.png" alt="ॐ" class="logo-mark">
                                 <div class="logo-text">
                                     <h1>${escapeHtml(cfg.temple.name)}</h1>
                                     <span class="logo-subtitle">${escapeHtml(cfg.temple.subtitle)}</span>
@@ -197,7 +198,7 @@
 
         nav.innerHTML = BOTTOM_NAV_ITEMS.map(item => {
             const active = item.href === currentPage ? ' active' : '';
-            return `<a href="${item.href}" class="bottom-nav-item${active}"><i class="${item.icon}"></i><span>${item.label}</span></a>`;
+            return `<a href="${item.href}" class="bottom-nav-item${active}" aria-label="${item.label}" title="${item.label}"><span class="bottom-nav-icon"><i class="${item.icon}"></i></span></a>`;
         }).join('');
 
         document.body.appendChild(nav);
@@ -248,12 +249,164 @@
         });
     }
 
+    function updateActiveLinks(pageName) {
+        const target = pageName && pageName.endsWith('.html') ? pageName : 'index.html';
+        document.querySelectorAll('#navMenu .nav-link').forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === target);
+        });
+        document.querySelectorAll('#mobileBottomNav .bottom-nav-item').forEach(item => {
+            item.classList.toggle('active', item.getAttribute('href') === target);
+        });
+    }
+
+    // ============================================
+    // Seamless Zero-Blink Tab / Page Navigation (PJAX + Prefetch Cache)
+    // Keeps Top Navbar & Bottom Tab Bar 100% rock-steady with zero flash!
+    // ============================================
+    const pageCache = new Map();
+    const INTERNAL_PAGES = new Set(NAV_ITEMS.map(i => i.href));
+    let isNavigating = false;
+
+    async function fetchPageData(pageFile) {
+        if (pageCache.has(pageFile)) return pageCache.get(pageFile);
+        const res = await fetch(pageFile, { credentials: 'same-origin' });
+        if (!res.ok) throw new Error('Page fetch failed');
+        const html = await res.text();
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const mainEl = doc.querySelector('main');
+        if (!mainEl) throw new Error('No <main> element');
+        const lightboxEl = doc.getElementById('lightbox');
+        const entry = {
+            title: doc.title,
+            pageType: doc.body.getAttribute('data-page') || '',
+            mainHtml: mainEl.innerHTML,
+            lightboxHtml: lightboxEl ? lightboxEl.outerHTML : ''
+        };
+        pageCache.set(pageFile, entry);
+        return entry;
+    }
+
+    async function navigateSeamless(pageFile, pushHistory) {
+        if (isNavigating) return;
+        const current = getCurrentPage();
+        if (pageFile === current && pushHistory) {
+            if (typeof window.closeMobileMenu === 'function') window.closeMobileMenu();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+
+        isNavigating = true;
+        if (typeof window.closeMobileMenu === 'function') window.closeMobileMenu();
+        updateActiveLinks(pageFile);
+
+        const mainEl = document.querySelector('main');
+        try {
+            const data = await fetchPageData(pageFile);
+
+            if (mainEl) {
+                mainEl.innerHTML = data.mainHtml;
+            }
+
+            // Sync gallery lightbox if needed
+            const existingLb = document.getElementById('lightbox');
+            if (data.lightboxHtml && !existingLb) {
+                document.body.insertAdjacentHTML('beforeend', data.lightboxHtml);
+            } else if (!data.lightboxHtml && existingLb) {
+                existingLb.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            document.title = data.title;
+            if (data.pageType) document.body.setAttribute('data-page', data.pageType);
+            else document.body.removeAttribute('data-page');
+
+            if (pushHistory) {
+                window.history.pushState({ page: pageFile }, data.title, pageFile);
+            }
+
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            const bar = document.getElementById('readingProgress');
+            if (bar) bar.style.width = '0%';
+            const sh = document.getElementById('site-header');
+            if (sh) sh.classList.remove('header-hidden');
+
+            if (typeof window.initMandirPage === 'function') {
+                await window.initMandirPage();
+            }
+            if (data.pageType === 'home') {
+                if (typeof window.initHomeParticles === 'function') window.initHomeParticles();
+                if (typeof window.playShankhOnHome === 'function') window.playShankhOnHome();
+            }
+            if (typeof AOS !== 'undefined') {
+                AOS.refreshHard ? AOS.refreshHard() : AOS.refresh();
+            }
+        } catch (_) {
+            window.location.href = pageFile;
+        } finally {
+            isNavigating = false;
+        }
+    }
+
+    function setupSeamlessNavigation() {
+        if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+
+        // Seed cache with initial page
+        const initialPage = getCurrentPage();
+        const initialMain = document.querySelector('main');
+        const initialLb = document.getElementById('lightbox');
+        if (initialMain) {
+            pageCache.set(initialPage, {
+                title: document.title,
+                pageType: document.body.getAttribute('data-page') || '',
+                mainHtml: initialMain.innerHTML,
+                lightboxHtml: initialLb ? initialLb.outerHTML : ''
+            });
+        }
+
+        // Intercept internal .html links for zero-blink switching
+        document.addEventListener('click', (e) => {
+            if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            if (link.hasAttribute('download') || link.getAttribute('target') === '_blank') return;
+
+            const rawHref = link.getAttribute('href') || '';
+            if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('http') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+
+            const cleanPage = rawHref.split('#')[0].split('?')[0];
+            if (!INTERNAL_PAGES.has(cleanPage)) return;
+
+            e.preventDefault();
+            navigateSeamless(cleanPage, true);
+        });
+
+        window.addEventListener('popstate', () => {
+            const target = getCurrentPage();
+            navigateSeamless(target, false);
+        });
+
+        // Quietly prefetch the 5 core tab pages in the background so even the 1st tap is instant!
+        const prefetch = () => {
+            BOTTOM_NAV_ITEMS.forEach(item => {
+                if (!pageCache.has(item.href)) {
+                    fetchPageData(item.href).catch(() => {});
+                }
+            });
+        };
+        if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(prefetch, { timeout: 2000 });
+        } else {
+            setTimeout(prefetch, 800);
+        }
+    }
+
     // Render synchronously immediately to avoid layout shift
     renderReadingProgress();
     renderHeader(DEFAULT_CONFIG);
     renderFooter(DEFAULT_CONFIG);
     renderMobileBottomNav();
     setupPWA();
+    document.addEventListener('DOMContentLoaded', setupSeamlessNavigation);
 
     // Fetch live site-config.json so edits apply everywhere
     window.SiteConfigPromise = fetch('content/site-config.json?v=' + Date.now())

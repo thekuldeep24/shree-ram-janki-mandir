@@ -5,7 +5,28 @@
 
 (function () {
     const CACHE_BUST = '?v=' + Date.now();
+    const fetchTextCache = new Map();
+    const fetchJsonCache = new Map();
     let mammothPromise = null;
+    let lightboxKeyBound = false;
+
+    async function cachedFetchText(url) {
+        if (fetchTextCache.has(url)) return fetchTextCache.get(url);
+        const res = await fetch(url + CACHE_BUST);
+        if (!res.ok) throw new Error('Failed: ' + url);
+        const txt = await res.text();
+        fetchTextCache.set(url, txt);
+        return txt;
+    }
+
+    async function cachedFetchJson(url) {
+        if (fetchJsonCache.has(url)) return fetchJsonCache.get(url);
+        const res = await fetch(url + CACHE_BUST);
+        if (!res.ok) throw new Error('Failed: ' + url);
+        const data = await res.json();
+        fetchJsonCache.set(url, data);
+        return data;
+    }
 
     function escapeHtml(str) {
         return String(str || '')
@@ -182,9 +203,7 @@
         if (!container) return;
 
         try {
-            const manifestRes = await fetch('content/aarti/manifest.json' + CACHE_BUST);
-            if (!manifestRes.ok) throw new Error('Manifest missing');
-            const manifest = await manifestRes.json();
+            const manifest = await cachedFetchJson('content/aarti/manifest.json');
             const fileList = manifest[pageKey] || [];
 
             const allBlocks = [];
@@ -193,10 +212,10 @@
                     const docxBlocks = await parseAartiDocx(filePath);
                     allBlocks.push(...docxBlocks);
                 } else {
-                    const txtRes = await fetch(filePath + CACHE_BUST);
-                    if (!txtRes.ok) continue;
-                    const raw = await txtRes.text();
-                    allBlocks.push(...parseAartiText(raw));
+                    try {
+                        const raw = await cachedFetchText(filePath);
+                        allBlocks.push(...parseAartiText(raw));
+                    } catch (_) {}
                 }
             }
 
@@ -213,7 +232,7 @@
                 }).join('');
 
                 toolbarHost.innerHTML = `
-                    <div class="aarti-controls" data-aos="fade-up">
+                    <div class="aarti-controls">
                         <div class="aarti-controls-top">
                             <div class="aarti-search-wrap">
                                 <i class="fas fa-search"></i>
@@ -225,7 +244,7 @@
                 `;
             }
 
-            // Render Aarti Blocks with Unified WhatsApp Share & Copy Buttons
+            // Render Aarti Blocks
             container.innerHTML = allBlocks.map((block, idx) => {
                 const versesHtml = block.verses.map(v => {
                     const cls = v.style === 'highlight' ? 'verse-group highlight'
@@ -235,29 +254,34 @@
                     return `<div class="${cls}">${linesHtml}</div>`;
                 }).join('');
 
+                /* FUTURE FEATURE: WhatsApp Share & Copy Buttons — uncomment below when needed
                 const plainLyrics = block.verses.map(v => v.lines.join('\n')).join('\n\n');
                 const shareMessage = `🙏 *${block.title}* 🙏\n\n${plainLyrics}\n\n— श्री राम जानकी मंदिर, खेड़ी (खण्डवा)\nhttps://shreeramjanki.vercel.app/`;
                 const waUrl = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
+                const actionsHtml = `
+                    <div class="aarti-block-actions">
+                        <a href="${waUrl}" target="_blank" rel="noopener" class="aarti-action-btn aarti-whatsapp-btn">
+                            <i class="fab fa-whatsapp"></i> <span>WhatsApp शेयर</span>
+                        </a>
+                        <button type="button" class="aarti-action-btn aarti-copy-btn" data-copy-index="${idx}">
+                            <i class="far fa-copy"></i> <span>कॉपी करें</span>
+                        </button>
+                    </div>
+                `;
+                */
 
                 return `
-                    <article class="aarti-block" id="${slugify(block.title, idx)}" data-aos="fade-up" data-search="${escapeHtml(block.title.toLowerCase())}">
+                    <article class="aarti-block" id="${slugify(block.title, idx)}" data-search="${escapeHtml(block.title.toLowerCase())}">
                         <div class="aarti-block-header">
                             <h2>${escapeHtml(block.title)}</h2>
-                            <div class="aarti-block-actions">
-                                <a href="${waUrl}" target="_blank" rel="noopener" class="aarti-action-btn aarti-whatsapp-btn">
-                                    <i class="fab fa-whatsapp"></i> <span>WhatsApp शेयर</span>
-                                </a>
-                                <button type="button" class="aarti-action-btn aarti-copy-btn" data-copy-index="${idx}">
-                                    <i class="far fa-copy"></i> <span>कॉपी करें</span>
-                                </button>
-                            </div>
+                            <!-- FUTURE FEATURE: Insert \${actionsHtml} here when re-enabling WhatsApp Share & Copy -->
                         </div>
                         <div class="aarti-verses">${versesHtml}</div>
                     </article>
                 `;
             }).join('');
 
-            // Wire Copy Buttons (includes temple name & website link just like WhatsApp Share)
+            /* FUTURE FEATURE: Copy Button Handler — uncomment when re-enabling Copy button
             container.querySelectorAll('[data-copy-index]').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     const idx = parseInt(btn.getAttribute('data-copy-index'), 10);
@@ -295,6 +319,7 @@
                     }
                 });
             });
+            */
 
             // Wire search filter
             const searchInput = document.getElementById('aartiSearchInput');
@@ -358,9 +383,7 @@
         if (!featuredHost || !categoriesHost) return;
 
         try {
-            const res = await fetch('content/gallery.json' + CACHE_BUST);
-            if (!res.ok) throw new Error('gallery.json missing');
-            const data = await res.json();
+            const data = await cachedFetchJson('content/gallery.json');
 
             lightboxItems = [];
 
@@ -487,13 +510,16 @@
                 });
             }
 
-            // Keyboard left/right navigation for lightbox
-            document.addEventListener('keydown', (e) => {
-                const lb = document.getElementById('lightbox');
-                if (!lb || !lb.classList.contains('active')) return;
-                if (e.key === 'ArrowRight') window.stepLightbox(1);
-                if (e.key === 'ArrowLeft') window.stepLightbox(-1);
-            });
+            // Keyboard left/right navigation for lightbox (bind once)
+            if (!lightboxKeyBound) {
+                lightboxKeyBound = true;
+                document.addEventListener('keydown', (e) => {
+                    const lb = document.getElementById('lightbox');
+                    if (!lb || !lb.classList.contains('active')) return;
+                    if (e.key === 'ArrowRight') window.stepLightbox(1);
+                    if (e.key === 'ArrowLeft') window.stepLightbox(-1);
+                });
+            }
 
             // Protect gallery images (not wallpapers)
             document.querySelectorAll('.gallery-photo-card img, .gallery-featured-card img').forEach(img => {
@@ -534,10 +560,8 @@
 
         if (darshanHost) {
             try {
-                const res = await fetch('content/gallery.json' + CACHE_BUST);
-                if (res.ok) {
-                    const data = await res.json();
-                    const items = data.homeDarshan || [];
+                const data = await cachedFetchJson('content/gallery.json');
+                const items = data.homeDarshan || [];
                     if (items.length) {
                         darshanHost.innerHTML = items.map((item, i) => `
                             <div class="gallery-stack-card" data-aos="fade-up" data-aos-delay="${i * 150}">
@@ -553,7 +577,6 @@
                             img.addEventListener('dragstart', e => e.preventDefault());
                         });
                     }
-                }
             } catch (_) {}
         }
 
@@ -567,12 +590,10 @@
         const host = document.getElementById('bhajanContainer');
         if (!host) return;
         try {
-            const res = await fetch('content/bhajan.json' + CACHE_BUST);
-            if (!res.ok) throw new Error('bhajan.json missing');
-            const data = await res.json();
+            const data = await cachedFetchJson('content/bhajan.json');
 
             host.innerHTML = (data.sections || []).map(sec => `
-                <div class="bhajan-section" data-aos="fade-up">
+                <div class="bhajan-section">
                     <div class="bhajan-section-header"><h2>${escapeHtml(sec.title)}</h2></div>
                     <p class="bhajan-note">${escapeHtml(sec.note || '')}</p>
                     <div class="katha-grid">
@@ -604,12 +625,10 @@
         const host = document.getElementById('parvContainer');
         if (!host) return;
         try {
-            const res = await fetch('content/parv.json' + CACHE_BUST);
-            if (!res.ok) throw new Error('parv.json missing');
-            const data = await res.json();
+            const data = await cachedFetchJson('content/parv.json');
 
             host.innerHTML = (data.months || []).map(month => `
-                <div class="parv-month" data-aos="fade-up">
+                <div class="parv-month">
                     <div class="parv-month-header"><h2>${escapeHtml(month.name)}</h2></div>
                     <div class="parv-list">
                         ${(month.items || []).map(item => `
@@ -632,15 +651,19 @@
         }
     }
 
-    // Auto-init based on page data attribute
-    document.addEventListener('DOMContentLoaded', () => {
+    // Auto-init & re-entrant hook for seamless tab navigation
+    function initCurrentPage() {
         const pageType = document.body.getAttribute('data-page');
-        if (pageType === 'aarti-pratah') loadAartiPage('pratah');
-        else if (pageType === 'aarti-sandhya') loadAartiPage('sandhya');
-        else if (pageType === 'aarti-sangrah') loadAartiPage('sangrah');
-        else if (pageType === 'gallery') loadGalleryPage();
-        else if (pageType === 'home') loadHomePageDynamic();
-        else if (pageType === 'bhajan') loadBhajanPage();
-        else if (pageType === 'parv') loadParvPage();
-    });
+        if (pageType === 'aarti-pratah') return loadAartiPage('pratah');
+        if (pageType === 'aarti-sandhya') return loadAartiPage('sandhya');
+        if (pageType === 'aarti-sangrah') return loadAartiPage('sangrah');
+        if (pageType === 'gallery') return loadGalleryPage();
+        if (pageType === 'home') return loadHomePageDynamic();
+        if (pageType === 'bhajan') return loadBhajanPage();
+        if (pageType === 'parv') return loadParvPage();
+        return Promise.resolve();
+    }
+
+    window.initMandirPage = initCurrentPage;
+    document.addEventListener('DOMContentLoaded', initCurrentPage);
 })();
