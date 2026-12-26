@@ -221,7 +221,7 @@
             banner.className = 'pwa-install-banner';
             banner.id = 'pwaInstallBanner';
             banner.innerHTML = `
-                <img src="gallery/applogo.png" alt="श्री राम जानकी मंदिर">
+                <img src="gallery/icon-192.png" alt="श्री राम जानकी मंदिर">
                 <div class="pwa-install-text">
                     <h4>होम स्क्रीन पर जोड़ें</h4>
                     <p>बिना APK के ऐप जैसा अनुभव और ऑफ़लाइन आरती</p>

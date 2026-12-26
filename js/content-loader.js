@@ -205,7 +205,7 @@
                 return;
             }
 
-            // Build Toolbar: Search + Auto-Scroll + Font Size Control + Quick Jump Pills
+            // Build Toolbar: Search + Quick Jump Pills
             if (toolbarHost) {
                 const pillsHtml = allBlocks.map((b, i) => {
                     const cleanLabel = b.title.replace(/!/g, '').trim();
@@ -219,28 +219,13 @@
                                 <i class="fas fa-search"></i>
                                 <input type="search" id="aartiSearchInput" placeholder="आरती खोजें..." aria-label="आरती खोजें">
                             </div>
-                            <div class="autoscroll-controls">
-                                <button type="button" class="autoscroll-btn" id="autoScrollToggle" title="धीमे-धीमे ऑटो स्क्रॉल">
-                                    <i class="fas fa-play"></i> <span>ऑटो स्क्रॉल</span>
-                                </button>
-                                <select id="autoScrollSpeed" class="speed-select" aria-label="स्क्रॉल गति">
-                                    <option value="22">धीमा</option>
-                                    <option value="38" selected>मध्यम</option>
-                                    <option value="62">तेज़</option>
-                                </select>
-                            </div>
-                            <div class="font-size-controls" aria-label="फ़ॉन्ट साइज़ बदलें">
-                                <button type="button" class="font-btn" data-font-action="dec" title="छोटा अक्षर">अ-</button>
-                                <button type="button" class="font-btn" data-font-action="reset" title="सामान्य अक्षर">अ</button>
-                                <button type="button" class="font-btn" data-font-action="inc" title="बड़ा अक्षर">अ+</button>
-                            </div>
                         </div>
                         ${allBlocks.length > 1 ? `<div class="aarti-jump-list">${pillsHtml}</div>` : ''}
                     </div>
                 `;
             }
 
-            // Render Aarti Blocks with WhatsApp Share & Copy Buttons
+            // Render Aarti Blocks with Unified WhatsApp Share & Copy Buttons
             container.innerHTML = allBlocks.map((block, idx) => {
                 const versesHtml = block.verses.map(v => {
                     const cls = v.style === 'highlight' ? 'verse-group highlight'
@@ -260,7 +245,7 @@
                             <h2>${escapeHtml(block.title)}</h2>
                             <div class="aarti-block-actions">
                                 <a href="${waUrl}" target="_blank" rel="noopener" class="aarti-action-btn aarti-whatsapp-btn">
-                                    <i class="fab fa-whatsapp"></i> WhatsApp शेयर
+                                    <i class="fab fa-whatsapp"></i> <span>WhatsApp शेयर</span>
                                 </a>
                                 <button type="button" class="aarti-action-btn aarti-copy-btn" data-copy-index="${idx}">
                                     <i class="far fa-copy"></i> <span>कॉपी करें</span>
@@ -272,97 +257,44 @@
                 `;
             }).join('');
 
-            // Wire Copy Buttons
+            // Wire Copy Buttons (includes temple name & website link just like WhatsApp Share)
             container.querySelectorAll('[data-copy-index]').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     const idx = parseInt(btn.getAttribute('data-copy-index'), 10);
                     const block = allBlocks[idx];
                     if (!block) return;
                     const plainLyrics = block.verses.map(v => v.lines.join('\n')).join('\n\n');
-                    const copyText = `${block.title}\n\n${plainLyrics}\n\n— श्री राम जानकी मंदिर, खेड़ी`;
+                    const copyText = `🙏 ${block.title} 🙏\n\n${plainLyrics}\n\n— श्री राम जानकी मंदिर, खेड़ी (खण्डवा)\nhttps://shreeramjanki.vercel.app/`;
+
+                    let ok = false;
                     try {
-                        await navigator.clipboard.writeText(copyText);
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            await navigator.clipboard.writeText(copyText);
+                            ok = true;
+                        }
+                    } catch (_) {}
+
+                    if (!ok) {
+                        const ta = document.createElement('textarea');
+                        ta.value = copyText;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        try { ok = document.execCommand('copy'); } catch (_) {}
+                        ta.remove();
+                    }
+
+                    if (ok) {
                         btn.classList.add('copied');
                         btn.querySelector('span').textContent = 'कॉपी हो गया ✓';
                         setTimeout(() => {
                             btn.classList.remove('copied');
                             btn.querySelector('span').textContent = 'कॉपी करें';
                         }, 2000);
-                    } catch (_) {}
+                    }
                 });
             });
-
-            // Wire Auto-Scroll Reading Mode
-            const scrollToggleBtn = document.getElementById('autoScrollToggle');
-            const speedSelect = document.getElementById('autoScrollSpeed');
-            let floatingBar = document.getElementById('autoScrollFloating');
-            if (!floatingBar) {
-                floatingBar = document.createElement('div');
-                floatingBar.className = 'autoscroll-floating';
-                floatingBar.id = 'autoScrollFloating';
-                floatingBar.innerHTML = `
-                    <span><i class="fas fa-book-reader"></i> ऑटो स्क्रॉल चालू</span>
-                    <button type="button" class="autoscroll-stop-btn" id="autoScrollStopBtn"><i class="fas fa-pause"></i> रोकें</button>
-                `;
-                document.body.appendChild(floatingBar);
-            }
-
-            let isAutoScrolling = false;
-            let rafId = null;
-            let lastTime = 0;
-
-            function stopAutoScroll() {
-                isAutoScrolling = false;
-                if (rafId) cancelAnimationFrame(rafId);
-                rafId = null;
-                if (scrollToggleBtn) {
-                    scrollToggleBtn.classList.remove('active');
-                    scrollToggleBtn.innerHTML = '<i class="fas fa-play"></i> <span>ऑटो स्क्रॉल</span>';
-                }
-                floatingBar.classList.remove('visible');
-            }
-
-            function tickAutoScroll(ts) {
-                if (!isAutoScrolling) return;
-                if (!lastTime) lastTime = ts;
-                const dt = (ts - lastTime) / 1000;
-                lastTime = ts;
-                const pxPerSec = parseFloat(speedSelect ? speedSelect.value : '38') || 38;
-                window.scrollBy(0, pxPerSec * dt);
-
-                const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 4);
-                if (atBottom) {
-                    stopAutoScroll();
-                    return;
-                }
-                rafId = requestAnimationFrame(tickAutoScroll);
-            }
-
-            function startAutoScroll() {
-                isAutoScrolling = true;
-                lastTime = 0;
-                if (scrollToggleBtn) {
-                    scrollToggleBtn.classList.add('active');
-                    scrollToggleBtn.innerHTML = '<i class="fas fa-pause"></i> <span>रोकें</span>';
-                }
-                floatingBar.classList.add('visible');
-                rafId = requestAnimationFrame(tickAutoScroll);
-            }
-
-            scrollToggleBtn?.addEventListener('click', () => {
-                if (isAutoScrolling) stopAutoScroll();
-                else startAutoScroll();
-            });
-
-            document.getElementById('autoScrollStopBtn')?.addEventListener('click', stopAutoScroll);
-
-            // Pause auto-scroll gracefully if user manually interacts with wheel/touch
-            window.addEventListener('wheel', () => { if (isAutoScrolling) stopAutoScroll(); }, { passive: true });
-            window.addEventListener('touchstart', (e) => {
-                if (isAutoScrolling && !e.target.closest('#autoScrollToggle') && !e.target.closest('#autoScrollFloating')) {
-                    stopAutoScroll();
-                }
-            }, { passive: true });
 
             // Wire search filter
             const searchInput = document.getElementById('aartiSearchInput');
@@ -375,24 +307,6 @@
                     });
                 });
             }
-
-            // Wire font size control
-            let fontScale = parseFloat(localStorage.getItem('aartiFontScale') || '1');
-            function applyFontScale() {
-                container.style.setProperty('--aarti-font-scale', fontScale);
-                localStorage.setItem('aartiFontScale', String(fontScale));
-            }
-            applyFontScale();
-
-            document.querySelectorAll('[data-font-action]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const act = btn.getAttribute('data-font-action');
-                    if (act === 'inc') fontScale = Math.min(1.45, +(fontScale + 0.1).toFixed(2));
-                    else if (act === 'dec') fontScale = Math.max(0.85, +(fontScale - 0.1).toFixed(2));
-                    else fontScale = 1;
-                    applyFontScale();
-                });
-            });
 
             if (typeof AOS !== 'undefined') AOS.refresh();
         } catch (err) {
