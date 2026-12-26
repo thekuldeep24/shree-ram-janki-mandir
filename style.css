@@ -2868,14 +2868,14 @@ body.menu-open {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.85rem;
-    flex-wrap: wrap;
+    gap: 10px;
+    flex-wrap: nowrap;
 }
 
 .aarti-search-wrap {
     flex: 1;
-    min-width: 220px;
-    max-width: 440px;
+    min-width: 0;
+    max-width: 460px;
     position: relative;
     display: flex;
     align-items: center;
@@ -3416,8 +3416,64 @@ body {
     transform: translateY(-1px);
 }
 
+/* Dedicated Sleek Print Button in Pratah / Sandhya Toolbar */
+.aarti-toolbar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.aarti-toolbar-print-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 20px;
+    border-radius: 25px;
+    border: none;
+    background: var(--gradient-primary);
+    color: #FFFFFF;
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: none;
+    white-space: nowrap;
+}
+
+.aarti-toolbar-print-btn:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+.aarti-toolbar-print-btn i {
+    font-size: 0.95rem;
+}
+
+/* Mobile: Circular Print Icon Button directly beside Search Bar */
+@media (max-width: 600px) {
+    .aarti-toolbar-print-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border-radius: 50%;
+    }
+
+    .aarti-toolbar-print-btn span {
+        display: none;
+    }
+
+    .aarti-toolbar-print-btn i {
+        font-size: 1rem;
+    }
+}
+
 /* ============================================
-   Aarti Print Sheet (Hidden on Screen, Gorgeous Light-Theme Only on Print)
+   Aarti Print Sheet (Compact, Clean Light-Theme Only on Print)
+   Zero letter-spacing so Devanagari matras render cleanly in PDF/Print!
    ============================================ */
 .aarti-print-sheet {
     display: none;
@@ -3426,7 +3482,28 @@ body {
 @media print {
     @page {
         size: A4 portrait;
-        margin: 13mm 14mm;
+        margin: 10mm 12mm 14mm 12mm;
+
+        @top-left { content: none; }
+        @top-center { content: none; }
+        @top-right { content: none; }
+
+        @bottom-left {
+            content: "https://shreeramjanki.vercel.app/";
+            font-family: 'Poppins', 'Hind Vadodara', sans-serif;
+            font-size: 8.5pt;
+            color: #5C4738;
+            vertical-align: middle;
+        }
+        @bottom-center { content: none; }
+        @bottom-right {
+            content: counter(page) "/" counter(pages);
+            font-family: 'Poppins', 'Hind Vadodara', sans-serif;
+            font-size: 8.5pt;
+            font-weight: 600;
+            color: #5C4738;
+            vertical-align: middle;
+        }
     }
 
     html,
@@ -3434,7 +3511,7 @@ body {
     html[data-theme="dark"],
     html[data-theme="light"] {
         background: #FFFFFF !important;
-        color: #1A1A1A !important;
+        color: #141414 !important;
         color-scheme: light !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -3451,105 +3528,84 @@ body {
     #aartiPrintSheet {
         display: block !important;
         background: #FFFFFF !important;
-        color: #1A1A1A !important;
+        color: #141414 !important;
         font-family: 'Tiro Devanagari Hindi', 'Hind Vadodara', serif !important;
+        letter-spacing: 0 !important;
+    }
+
+    #aartiPrintSheet * {
+        letter-spacing: 0 !important;
     }
 
     .print-sheet-frame {
-        border: 2px solid #D95304;
-        outline: 1px solid #F4B183;
-        outline-offset: 4px;
-        border-radius: 10px;
-        padding: 18px 22px 16px;
+        border: 1.5px solid #D95304;
+        border-radius: 8px;
+        padding: 12px 18px 10px;
         background: #FFFFFF;
     }
 
     .print-header {
-        text-align: center;
-        margin-bottom: 16px;
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+        border-bottom: 1.5px solid #E88940;
     }
 
-    .print-invocation {
-        font-size: 11pt;
-        font-weight: 700;
-        color: #C84B04;
-        letter-spacing: 0.6px;
-        margin-bottom: 6px;
+    .print-header-right {
+        text-align: right;
+    }
+
+    .print-side-label {
+        font-size: 9.5pt;
+        font-weight: 600;
+        color: #5C4738;
+        white-space: nowrap;
     }
 
     .print-brand-row {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 12px;
-        margin-bottom: 8px;
+        gap: 7px;
     }
 
     .print-logo {
-        width: 38px;
-        height: 38px;
+        width: 24px;
+        height: 24px;
         object-fit: contain;
     }
 
     .print-temple-name {
-        font-size: 20pt;
+        font-size: 14pt;
         font-weight: 700;
         color: #B83804;
-        line-height: 1.2;
+        line-height: 1.25;
         margin: 0;
-    }
-
-    .print-temple-loc {
-        font-size: 10pt;
-        color: #5C4738;
-        margin: 2px 0 0;
-    }
-
-    .print-divider {
-        height: 3px;
-        margin: 10px auto 12px;
-        width: 78%;
-        border-top: 2px solid #D95304;
-        border-bottom: 1px solid #F4A261;
-    }
-
-    .print-doc-meta {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .print-doc-badge {
-        display: inline-block;
-        padding: 3px 14px;
-        border-radius: 20px;
-        background: #FFF3E6;
-        border: 1px solid #E88940;
-        color: #B83804;
-        font-size: 11pt;
-        font-weight: 700;
-    }
-
-    .print-doc-sub {
-        font-size: 10.5pt;
-        color: #4A3728;
-        font-weight: 600;
+        white-space: nowrap;
     }
 
     .print-aarti-block {
-        margin-top: 16px;
-        margin-bottom: 18px;
+        margin-top: 12px;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px dashed #EFC29A;
+    }
+
+    .print-aarti-block:last-child {
+        border-bottom: none;
+        margin-bottom: 6px;
+        padding-bottom: 0;
     }
 
     .print-aarti-title {
         text-align: center;
-        background: #FFF6EC;
-        border: 1px solid #EFA873;
-        border-radius: 8px;
-        padding: 6px 14px;
-        margin-bottom: 12px;
+        background: transparent;
+        border: none;
+        padding: 0;
+        margin: 0 0 10px;
         break-after: avoid;
         page-break-after: avoid;
     }
@@ -3559,25 +3615,28 @@ body {
         font-weight: 700;
         color: #B83804;
         margin: 0;
+        line-height: 1.4;
     }
 
     .print-verse-group {
         text-align: center;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
         break-inside: avoid;
         page-break-inside: avoid;
     }
 
     .print-verse-group.print-highlight {
         background: #FFF8F0;
-        border-left: 3px solid #D95304;
-        border-right: 3px solid #D95304;
-        border-radius: 6px;
-        padding: 7px 12px;
+        border-left: 2.5px solid #D95304;
+        border-right: 2.5px solid #D95304;
+        border-radius: 5px;
+        padding: 5px 10px;
+        margin: 8px auto;
+        max-width: 92%;
     }
 
     .print-verse-group.print-highlight .print-verse-line {
-        color: #B83804;
+        color: #A82E04;
         font-weight: 700;
     }
 
@@ -3587,31 +3646,25 @@ body {
     }
 
     .print-verse-line {
-        font-size: 12.5pt;
-        line-height: 1.82;
-        color: #1A1A1A;
+        font-size: 12pt;
+        line-height: 1.75;
+        color: #141414;
         margin: 0;
     }
 
     .print-footer {
-        margin-top: 18px;
-        padding-top: 10px;
-        border-top: 1.5px solid #E8965A;
+        margin-top: 10px;
+        padding-top: 6px;
+        border-top: 1px solid #E8965A;
         text-align: center;
         break-inside: avoid;
         page-break-inside: avoid;
     }
 
     .print-footer-chant {
-        font-size: 11.5pt;
-        font-weight: 700;
-        color: #B83804;
-        margin: 0 0 3px;
-    }
-
-    .print-footer-url {
-        font-size: 9pt;
-        color: #5C4738;
+        font-size: 9.5pt;
+        font-weight: 600;
+        color: #A82E04;
         margin: 0;
     }
 }
