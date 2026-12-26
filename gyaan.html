@@ -10,7 +10,8 @@
     <link rel="apple-touch-icon" href="gallery/icon-192.png">
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#FFFFFF">
-    <script>(function(){var t=localStorage.getItem('theme')||'light',bg=t==='dark'?'#09090B':'#FFFFFF';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;document.documentElement.style.backgroundColor=bg;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',bg);})();</script>
+    <meta name="color-scheme" content="light">
+    <script>(function(){var t=localStorage.getItem('theme')||'light',bg=t==='dark'?'#09090B':'#FFFFFF';document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;document.documentElement.style.backgroundColor=bg;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',bg);var cs=document.querySelector('meta[name="color-scheme"]');if(cs)cs.setAttribute('content',t);})();</script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

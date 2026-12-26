@@ -51,9 +51,13 @@ function updateThemeIcon(theme) {
 
 function updateStatusBarColor(theme) {
     const barColor = theme === 'dark' ? '#09090B' : '#FFFFFF';
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-        meta.setAttribute('content', barColor);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+        metaTheme.setAttribute('content', barColor);
+    }
+    const metaScheme = document.querySelector('meta[name="color-scheme"]');
+    if (metaScheme) {
+        metaScheme.setAttribute('content', theme);
     }
     document.documentElement.style.colorScheme = theme;
     document.documentElement.style.backgroundColor = barColor;
