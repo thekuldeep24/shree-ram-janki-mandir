@@ -3,6 +3,7 @@
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
     createParticles();
+    playShankhOnHome();
     if (typeof AOS !== 'undefined') {
         AOS.init({
             duration: 500,
@@ -12,10 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
             disable: false
         });
     }
-});
-
-window.addEventListener('load', () => {
-    playShankhOnHome();
 });
 
 // ============================================
@@ -225,57 +222,79 @@ particleKeyframes.textContent = `
 document.head.appendChild(particleKeyframes);
 
 // ============================================
-// Shankh / Welcome Sound on Every Home (index.html) Load
-// Place 'shankh.mp3' in the root folder to activate automatically.
+// Shankh / Welcome Sound ONLY on Home (index.html)
+// Synchronous Audio preloading + safe gesture unlock fallback
 // ============================================
-async function playShankhOnHome() {
-    if (document.body.getAttribute('data-page') !== 'home') return;
+const shankhAudio = new Audio('shankh.mp3');
+shankhAudio.preload = 'auto';
+shankhAudio.volume = 0.65;
+let shankhMissing = false;
+let shankhWaitingUnlock = false;
 
-    let audioFile = 'shankh.mp3';
-    try {
-        if (window.SiteConfigPromise) {
-            const cfg = await window.SiteConfigPromise;
-            if (cfg && cfg.temple && cfg.temple.welcomeAudio) {
-                audioFile = cfg.temple.welcomeAudio;
-            }
-        }
-    } catch (_) {}
+shankhAudio.addEventListener('error', () => {
+    shankhMissing = true;
+});
 
-    if (!audioFile) return;
+function removeShankhUnlockListeners() {
+    shankhWaitingUnlock = false;
+    document.removeEventListener('click', tryUnlockShankh);
+    document.removeEventListener('touchend', tryUnlockShankh);
+    document.removeEventListener('keydown', tryUnlockShankh);
+}
 
-    const shankhAudio = new Audio(audioFile);
-    shankhAudio.volume = 0.55;
-    let audioMissing = false;
-    let played = false;
-
-    shankhAudio.addEventListener('error', () => {
-        audioMissing = true;
-    });
-
-    function cleanupListeners() {
-        document.removeEventListener('click', playOnInteraction);
-        document.removeEventListener('touchstart', playOnInteraction);
-        document.removeEventListener('keydown', playOnInteraction);
+function tryUnlockShankh(e) {
+    if (shankhMissing) {
+        removeShankhUnlockListeners();
+        return;
     }
-
-    function playOnInteraction() {
-        if (played || audioMissing) {
-            cleanupListeners();
+    // Only play if still on Home page and user didn't tap a link leaving Home
+    if (document.body.getAttribute('data-page') !== 'home') {
+        removeShankhUnlockListeners();
+        return;
+    }
+    const navLink = e && e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (navLink) {
+        const href = navLink.getAttribute('href') || '';
+        if (href && href !== 'index.html' && !href.startsWith('#')) {
+            removeShankhUnlockListeners();
             return;
         }
-        played = true;
-        shankhAudio.play().catch(() => {});
-        cleanupListeners();
     }
+    shankhAudio.currentTime = 0;
+    const p = shankhAudio.play();
+    if (p && typeof p.then === 'function') {
+        p.then(() => {
+            removeShankhUnlockListeners();
+        }).catch(() => {
+            // Keep listeners armed until a valid user activation gesture succeeds
+        });
+    } else {
+        removeShankhUnlockListeners();
+    }
+}
 
-    shankhAudio.play().then(() => {
-        played = true;
-    }).catch(() => {
-        // If browser blocks autoplay before user interaction, trigger on first tap/click
-        document.addEventListener('click', playOnInteraction, { once: true });
-        document.addEventListener('touchstart', playOnInteraction, { once: true });
-        document.addEventListener('keydown', playOnInteraction, { once: true });
-    });
+function playShankhOnHome() {
+    if (document.body.getAttribute('data-page') !== 'home') {
+        removeShankhUnlockListeners();
+        return;
+    }
+    if (shankhMissing) return;
+
+    shankhAudio.currentTime = 0;
+    const p = shankhAudio.play();
+    if (p && typeof p.then === 'function') {
+        p.then(() => {
+            removeShankhUnlockListeners();
+        }).catch(() => {
+            // Browser blocked sound before user interaction — arm valid gesture listeners
+            if (!shankhWaitingUnlock) {
+                shankhWaitingUnlock = true;
+                document.addEventListener('click', tryUnlockShankh);
+                document.addEventListener('touchend', tryUnlockShankh);
+                document.addEventListener('keydown', tryUnlockShankh);
+            }
+        });
+    }
 }
 
 window.initHomeParticles = createParticles;
