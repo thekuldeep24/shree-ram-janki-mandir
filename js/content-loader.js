@@ -200,15 +200,15 @@
     const PAGE_META = {
         pratah: {
             heading: 'प्रातः आरती',
-            url: 'https://shreeramjanki.vercel.app/pratahaarti.html'
+            url: 'https://shreeramjanki.vercel.app/pratahaarti'
         },
         sandhya: {
             heading: 'संध्या आरती',
-            url: 'https://shreeramjanki.vercel.app/sandhya.html'
+            url: 'https://shreeramjanki.vercel.app/sandhya'
         },
         sangrah: {
             heading: 'आरती संग्रह',
-            url: 'https://shreeramjanki.vercel.app/aartisangrah.html'
+            url: 'https://shreeramjanki.vercel.app/aartisangrah'
         }
     };
 

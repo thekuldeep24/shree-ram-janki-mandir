@@ -59,6 +59,14 @@ try {
             continue
         }
 
+        # Support clean URLs locally (e.g. /pratahaarti -> pratahaarti.html)
+        if (-not (Test-Path $fullPath -PathType Leaf) -and [string]::IsNullOrEmpty([System.IO.Path]::GetExtension($fullPath))) {
+            $htmlCandidate = "$fullPath.html"
+            if (Test-Path $htmlCandidate -PathType Leaf) {
+                $fullPath = $htmlCandidate
+            }
+        }
+
         if (Test-Path $fullPath -PathType Leaf) {
             $ext = [System.IO.Path]::GetExtension($fullPath).ToLowerInvariant()
             $res.ContentType = if ($mimeTypes.ContainsKey($ext)) { $mimeTypes[$ext] } else { 'application/octet-stream' }
@@ -68,10 +76,18 @@ try {
             $res.OutputStream.Write($bytes, 0, $bytes.Length)
         } else {
             $res.StatusCode = 404
-            $msg = [System.Text.Encoding]::UTF8.GetBytes("404 Not Found: $relPath")
-            $res.ContentType = 'text/plain; charset=utf-8'
-            $res.ContentLength64 = $msg.Length
-            $res.OutputStream.Write($msg, 0, $msg.Length)
+            $notFoundPage = Join-Path $RootDir '404.html'
+            if (Test-Path $notFoundPage -PathType Leaf) {
+                $res.ContentType = 'text/html; charset=utf-8'
+                $bytes = [System.IO.File]::ReadAllBytes($notFoundPage)
+                $res.ContentLength64 = $bytes.Length
+                $res.OutputStream.Write($bytes, 0, $bytes.Length)
+            } else {
+                $msg = [System.Text.Encoding]::UTF8.GetBytes("404 Not Found: $relPath")
+                $res.ContentType = 'text/plain; charset=utf-8'
+                $res.ContentLength64 = $msg.Length
+                $res.OutputStream.Write($msg, 0, $msg.Length)
+            }
         }
         $res.Close()
     }

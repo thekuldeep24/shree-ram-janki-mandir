@@ -255,7 +255,7 @@ function tryUnlockShankh(e) {
     const navLink = e && e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (navLink) {
         const href = navLink.getAttribute('href') || '';
-        if (href && href !== 'index.html' && !href.startsWith('#')) {
+        if (href && href !== '/' && href !== 'index.html' && !href.startsWith('#')) {
             removeShankhUnlockListeners();
             return;
         }

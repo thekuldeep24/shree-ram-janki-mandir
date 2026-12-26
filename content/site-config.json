@@ -17,7 +17,7 @@
       "fullTime": "प्रतिदिन सुबह 5:00 बजे",
       "description": "दिन की शुरुआत भगवान की आरती से करें और आशीर्वाद प्राप्त करें।",
       "icon": "fas fa-sun",
-      "link": "pratahaarti.html"
+      "link": "/pratahaarti"
     },
     {
       "id": "sandhya",
@@ -26,7 +26,7 @@
       "fullTime": "प्रतिदिन शाम 7:30 - 8:00 बजे",
       "description": "शाम की आरती में शामिल होकर दिनभर की थकान और तनाव दूर करें।",
       "icon": "fas fa-cloud-moon",
-      "link": "sandhya.html"
+      "link": "/sandhya"
     },
     {
       "id": "sunderkand",
@@ -35,7 +35,7 @@
       "fullTime": "प्रत्येक मंगलवार शाम 6:00 बजे",
       "description": "हर मंगलवार सामूहिक सुन्दरकाण्ड पाठ एवं भक्तिमय संकीर्तन में शामिल हों।",
       "icon": "fas fa-book-open",
-      "link": "aartisangrah.html"
+      "link": "/aartisangrah"
     }
   ],
   "links": {

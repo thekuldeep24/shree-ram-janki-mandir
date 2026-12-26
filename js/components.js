@@ -13,9 +13,9 @@
             welcomeAudio: 'shankh.mp3'
         },
         timings: [
-            { id: 'pratah', label: 'प्रातः आरती', shortTime: 'सुबह 5:00 बजे', fullTime: 'प्रतिदिन सुबह 5:00 बजे', description: 'दिन की शुरुआत भगवान की आरती से करें और आशीर्वाद प्राप्त करें।', icon: 'fas fa-sun', link: 'pratahaarti.html' },
-            { id: 'sandhya', label: 'संध्या आरती', shortTime: 'शाम 7:30 - 8:00', fullTime: 'प्रतिदिन शाम 7:30 - 8:00 बजे', description: 'शाम की आरती में शामिल होकर दिनभर की थकान और तनाव दूर करें।', icon: 'fas fa-cloud-moon', link: 'sandhya.html' },
-            { id: 'sunderkand', label: 'सुन्दरकाण्ड पाठ', shortTime: 'मंगलवार शाम 6:00', fullTime: 'प्रत्येक मंगलवार शाम 6:00 बजे', description: 'हर मंगलवार सामूहिक सुन्दरकाण्ड पाठ एवं भक्तिमय संकीर्तन में शामिल हों।', icon: 'fas fa-book-open', link: 'aartisangrah.html' }
+            { id: 'pratah', label: 'प्रातः आरती', shortTime: 'सुबह 5:00 बजे', fullTime: 'प्रतिदिन सुबह 5:00 बजे', description: 'दिन की शुरुआत भगवान की आरती से करें और आशीर्वाद प्राप्त करें।', icon: 'fas fa-sun', link: '/pratahaarti' },
+            { id: 'sandhya', label: 'संध्या आरती', shortTime: 'शाम 7:30 - 8:00', fullTime: 'प्रतिदिन शाम 7:30 - 8:00 बजे', description: 'शाम की आरती में शामिल होकर दिनभर की थकान और तनाव दूर करें।', icon: 'fas fa-cloud-moon', link: '/sandhya' },
+            { id: 'sunderkand', label: 'सुन्दरकाण्ड पाठ', shortTime: 'मंगलवार शाम 6:00', fullTime: 'प्रत्येक मंगलवार शाम 6:00 बजे', description: 'हर मंगलवार सामूहिक सुन्दरकाण्ड पाठ एवं भक्तिमय संकीर्तन में शामिल हों।', icon: 'fas fa-book-open', link: '/aartisangrah' }
         ],
         links: {
             instagram: 'https://www.instagram.com/shreeramjanakimandirkhedi?igsh=d3RnYnZqNzcwbDA4',
@@ -36,27 +36,43 @@
     };
 
     const NAV_ITEMS = [
-        { href: 'index.html', label: 'मुख्य पृष्ठ' },
-        { href: 'pratahaarti.html', label: 'प्रातः आरती' },
-        { href: 'sandhya.html', label: 'संध्या आरती' },
-        { href: 'aartisangrah.html', label: 'आरती संग्रह' },
-        { href: 'parv.html', label: 'पर्व एवं त्योहार' },
-        { href: 'bhajan.html', label: 'भजन संग्रह' },
-        { href: 'gallery.html', label: 'गैलरी' },
-        { href: 'gyaan.html', label: 'धार्मिक ज्ञान' }
+        { href: '/', label: 'मुख्य पृष्ठ' },
+        { href: '/pratahaarti', label: 'प्रातः आरती' },
+        { href: '/sandhya', label: 'संध्या आरती' },
+        { href: '/aartisangrah', label: 'आरती संग्रह' },
+        { href: '/parv', label: 'पर्व एवं त्योहार' },
+        { href: '/bhajan', label: 'भजन संग्रह' },
+        { href: '/gallery', label: 'गैलरी' },
+        { href: '/gyaan', label: 'धार्मिक ज्ञान' }
     ];
 
     const BOTTOM_NAV_ITEMS = [
-        { href: 'index.html', label: 'मुख्य', icon: 'fas fa-home' },
-        { href: 'pratahaarti.html', label: 'प्रातः', icon: 'fas fa-sun' },
-        { href: 'sandhya.html', label: 'संध्या', icon: 'fas fa-cloud-moon' },
-        { href: 'aartisangrah.html', label: 'संग्रह', icon: 'fas fa-book-open' },
-        { href: 'gallery.html', label: 'गैलरी', icon: 'fas fa-images' }
+        { href: '/', label: 'मुख्य', icon: 'fas fa-home' },
+        { href: '/pratahaarti', label: 'प्रातः', icon: 'fas fa-sun' },
+        { href: '/sandhya', label: 'संध्या', icon: 'fas fa-cloud-moon' },
+        { href: '/aartisangrah', label: 'संग्रह', icon: 'fas fa-book-open' },
+        { href: '/gallery', label: 'गैलरी', icon: 'fas fa-images' }
     ];
 
+    const IS_LIVE_SERVER = window.location.port === '5500' || window.location.protocol === 'file:';
+
+    function normalizeRoute(input) {
+        if (!input) return '/';
+        let p = String(input).split('#')[0].split('?')[0].trim();
+        if (!p || p === '/' || p === 'index.html' || p === '/index.html' || p === '/index') return '/';
+        if (!p.startsWith('/')) p = '/' + p;
+        p = p.replace(/\.html$/i, '').replace(/\/+$/, '');
+        return p === '' || p === '/index' ? '/' : p;
+    }
+
+    function routeToUrl(route) {
+        const clean = normalizeRoute(route);
+        if (!IS_LIVE_SERVER) return clean;
+        return clean === '/' ? 'index.html' : clean.slice(1) + '.html';
+    }
+
     function getCurrentPage() {
-        const path = window.location.pathname.split('/').pop();
-        return path && path.endsWith('.html') ? path : 'index.html';
+        return normalizeRoute(window.location.pathname);
     }
 
     function escapeHtml(str) {
@@ -88,7 +104,7 @@
 
         const navHtml = NAV_ITEMS.map(item => {
             const isActive = item.href === currentPage ? ' active' : '';
-            return `<li class="nav-item"><a href="${item.href}" class="nav-link${isActive}">${item.label}</a></li>`;
+            return `<li class="nav-item"><a href="${routeToUrl(item.href)}" class="nav-link${isActive}">${item.label}</a></li>`;
         }).join('');
 
         let extraAction = '';
@@ -101,7 +117,7 @@
                 <nav class="navbar">
                     <div class="container">
                         <div class="nav-wrapper">
-                            <a href="index.html" class="logo">
+                            <a href="${routeToUrl('/')}" class="logo">
                                 <img src="gallery/applogo.png" alt="ॐ" class="logo-mark">
                                 <div class="logo-text">
                                     <h1>${escapeHtml(cfg.temple.name)}</h1>
@@ -126,7 +142,7 @@
         if (!host) return;
 
         const linksHtml = NAV_ITEMS.map(item =>
-            `<li><a href="${item.href}"><i class="fas fa-chevron-right"></i> ${item.label}</a></li>`
+            `<li><a href="${routeToUrl(item.href)}"><i class="fas fa-chevron-right"></i> ${item.label}</a></li>`
         ).join('');
 
         const timingsHtml = (cfg.timings || []).map(t =>
@@ -197,7 +213,7 @@
 
         nav.innerHTML = BOTTOM_NAV_ITEMS.map(item => {
             const active = item.href === currentPage ? ' active' : '';
-            return `<a href="${item.href}" class="bottom-nav-item${active}" aria-label="${item.label}" title="${item.label}"><span class="bottom-nav-icon"><i class="${item.icon}"></i></span></a>`;
+            return `<a href="${routeToUrl(item.href)}" class="bottom-nav-item${active}" aria-label="${item.label}" title="${item.label}"><span class="bottom-nav-icon"><i class="${item.icon}"></i></span></a>`;
         }).join('');
 
         document.body.appendChild(nav);
@@ -248,27 +264,32 @@
         });
     }
 
-    function updateActiveLinks(pageName) {
-        const target = pageName && pageName.endsWith('.html') ? pageName : 'index.html';
+    function updateActiveLinks(routePath) {
+        const target = normalizeRoute(routePath);
         document.querySelectorAll('#navMenu .nav-link').forEach(link => {
-            link.classList.toggle('active', link.getAttribute('href') === target);
+            link.classList.toggle('active', normalizeRoute(link.getAttribute('href')) === target);
         });
         document.querySelectorAll('#mobileBottomNav .bottom-nav-item').forEach(item => {
-            item.classList.toggle('active', item.getAttribute('href') === target);
+            item.classList.toggle('active', normalizeRoute(item.getAttribute('href')) === target);
         });
     }
 
     // ============================================
     // Seamless Zero-Blink Tab / Page Navigation (PJAX + Prefetch Cache)
-    // Keeps Top Navbar & Bottom Tab Bar 100% rock-steady with zero flash!
+    // Supports Clean URLs (/pratahaarti) seamlessly!
     // ============================================
     const pageCache = new Map();
     const INTERNAL_PAGES = new Set(NAV_ITEMS.map(i => i.href));
     let isNavigating = false;
 
-    async function fetchPageData(pageFile) {
-        if (pageCache.has(pageFile)) return pageCache.get(pageFile);
-        const res = await fetch(pageFile, { credentials: 'same-origin' });
+    async function fetchPageData(routePath) {
+        const route = normalizeRoute(routePath);
+        if (pageCache.has(route)) return pageCache.get(route);
+        const primaryUrl = routeToUrl(route);
+        let res = await fetch(primaryUrl, { credentials: 'same-origin' });
+        if (!res.ok && route !== '/' && !primaryUrl.endsWith('.html')) {
+            res = await fetch(route + '.html', { credentials: 'same-origin' });
+        }
         if (!res.ok) throw new Error('Page fetch failed');
         const html = await res.text();
         const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -281,14 +302,16 @@
             mainHtml: mainEl.innerHTML,
             lightboxHtml: lightboxEl ? lightboxEl.outerHTML : ''
         };
-        pageCache.set(pageFile, entry);
+        pageCache.set(route, entry);
         return entry;
     }
 
-    async function navigateSeamless(pageFile, pushHistory) {
+    async function navigateSeamless(routePath, pushHistory) {
         if (isNavigating) return;
+        const route = normalizeRoute(routePath);
+        const browserUrl = routeToUrl(route);
         const current = getCurrentPage();
-        if (pageFile === current && pushHistory) {
+        if (route === current && pushHistory) {
             if (typeof window.closeMobileMenu === 'function') window.closeMobileMenu();
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
@@ -296,17 +319,16 @@
 
         isNavigating = true;
         if (typeof window.closeMobileMenu === 'function') window.closeMobileMenu();
-        updateActiveLinks(pageFile);
+        updateActiveLinks(route);
 
         const mainEl = document.querySelector('main');
         try {
-            const data = await fetchPageData(pageFile);
+            const data = await fetchPageData(route);
 
             if (mainEl) {
                 mainEl.innerHTML = data.mainHtml;
             }
 
-            // Sync gallery lightbox if needed
             const existingLb = document.getElementById('lightbox');
             if (data.lightboxHtml && !existingLb) {
                 document.body.insertAdjacentHTML('beforeend', data.lightboxHtml);
@@ -320,7 +342,7 @@
             else document.body.removeAttribute('data-page');
 
             if (pushHistory) {
-                window.history.pushState({ page: pageFile }, data.title, pageFile);
+                window.history.pushState({ page: route }, data.title, browserUrl);
             }
 
             window.scrollTo({ top: 0, behavior: 'instant' });
@@ -340,7 +362,7 @@
                 AOS.refreshHard ? AOS.refreshHard() : AOS.refresh();
             }
         } catch (_) {
-            window.location.href = pageFile;
+            window.location.href = browserUrl;
         } finally {
             isNavigating = false;
         }
@@ -362,7 +384,7 @@
             });
         }
 
-        // Intercept internal .html links for zero-blink switching
+        // Intercept internal route links for zero-blink switching
         document.addEventListener('click', (e) => {
             if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
             const link = e.target.closest('a[href]');
@@ -372,11 +394,11 @@
             const rawHref = link.getAttribute('href') || '';
             if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('http') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
 
-            const cleanPage = rawHref.split('#')[0].split('?')[0];
-            if (!INTERNAL_PAGES.has(cleanPage)) return;
+            const targetRoute = normalizeRoute(rawHref);
+            if (!INTERNAL_PAGES.has(targetRoute)) return;
 
             e.preventDefault();
-            navigateSeamless(cleanPage, true);
+            navigateSeamless(targetRoute, true);
         });
 
         window.addEventListener('popstate', () => {

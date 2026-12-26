@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url><loc>https://shreeramjanki.vercel.app/</loc><priority>1.0</priority></url>
-    <url><loc>https://shreeramjanki.vercel.app/pratahaarti.html</loc><priority>0.8</priority></url>
-    <url><loc>https://shreeramjanki.vercel.app/sandhya.html</loc><priority>0.8</priority></url>
-    <url><loc>https://shreeramjanki.vercel.app/aartisangrah.html</loc><priority>0.7</priority></url>
-    <url><loc>https://shreeramjanki.vercel.app/parv.html</loc><priority>0.7</priority></url>
-    <url><loc>https://shreeramjanki.vercel.app/bhajan.html</loc><priority>0.7</priority></url>
-    <url><loc>https://shreeramjanki.vercel.app/gallery.html</loc><priority>0.6</priority></url>
-    <url><loc>https://shreeramjanki.vercel.app/gyaan.html</loc><priority>0.6</priority></url>
+    <url><loc>https://shreeramjanki.vercel.app/pratahaarti</loc><priority>0.8</priority></url>
+    <url><loc>https://shreeramjanki.vercel.app/sandhya</loc><priority>0.8</priority></url>
+    <url><loc>https://shreeramjanki.vercel.app/aartisangrah</loc><priority>0.7</priority></url>
+    <url><loc>https://shreeramjanki.vercel.app/parv</loc><priority>0.7</priority></url>
+    <url><loc>https://shreeramjanki.vercel.app/bhajan</loc><priority>0.7</priority></url>
+    <url><loc>https://shreeramjanki.vercel.app/gallery</loc><priority>0.6</priority></url>
+    <url><loc>https://shreeramjanki.vercel.app/gyaan</loc><priority>0.6</priority></url>
 </urlset>

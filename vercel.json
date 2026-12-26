@@ -1,10 +1,11 @@
 {
+  "cleanUrls": true,
   "redirects": [
-    { "source": "/login.html", "destination": "/index.html", "permanent": true },
-    { "source": "/login", "destination": "/index.html", "permanent": true },
-    { "source": "/download.html", "destination": "/index.html", "permanent": true },
-    { "source": "/download", "destination": "/index.html", "permanent": true },
-    { "source": "/ShreeRamJankiMandir.apk", "destination": "/index.html", "permanent": true },
-    { "source": "/ShreeRamMandir.apk", "destination": "/index.html", "permanent": true }
+    { "source": "/login.html", "destination": "/", "permanent": true },
+    { "source": "/login", "destination": "/", "permanent": true },
+    { "source": "/download.html", "destination": "/", "permanent": true },
+    { "source": "/download", "destination": "/", "permanent": true },
+    { "source": "/ShreeRamJankiMandir.apk", "destination": "/", "permanent": true },
+    { "source": "/ShreeRamMandir.apk", "destination": "/", "permanent": true }
   ]
 }
