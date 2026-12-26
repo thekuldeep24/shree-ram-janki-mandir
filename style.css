@@ -3527,9 +3527,9 @@ body {
         size: A4 portrait;
         margin: 10mm 12mm 14mm 12mm;
 
-        @top-left { content: none; }
-        @top-center { content: none; }
-        @top-right { content: none; }
+        @top-left { content: ""; }
+        @top-center { content: ""; }
+        @top-right { content: ""; }
 
         @bottom-left {
             content: "https://shreeramjanki.vercel.app/";
@@ -3538,7 +3538,7 @@ body {
             color: #5C4738;
             vertical-align: middle;
         }
-        @bottom-center { content: none; }
+        @bottom-center { content: ""; }
         @bottom-right {
             content: counter(page) "/" counter(pages);
             font-family: 'Poppins', 'Hind Vadodara', sans-serif;
