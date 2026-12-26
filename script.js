@@ -50,13 +50,13 @@ function updateThemeIcon(theme) {
 }
 
 function updateStatusBarColor(theme) {
-    const bg = theme === 'dark' ? '#09090B' : '#FFF8F0';
+    const barColor = theme === 'dark' ? '#09090B' : '#FFFFFF';
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-        meta.setAttribute('content', bg);
+        meta.setAttribute('content', barColor);
     }
     document.documentElement.style.colorScheme = theme;
-    document.documentElement.style.backgroundColor = bg;
+    document.documentElement.style.backgroundColor = barColor;
 }
 
 // ============================================
