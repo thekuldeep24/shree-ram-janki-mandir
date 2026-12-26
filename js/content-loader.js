@@ -197,10 +197,142 @@
     // ============================================
     // 1. AARTI PAGES (pratah / sandhya / sangrah)
     // ============================================
+    const PAGE_META = {
+        pratah: {
+            heading: 'प्रातः आरती',
+            subtitle: 'प्रतिदिन सुबह 5:00 बजे',
+            url: 'https://shreeramjanki.vercel.app/pratahaarti.html'
+        },
+        sandhya: {
+            heading: 'संध्या आरती',
+            subtitle: 'प्रतिदिन शाम 7:30 - 8:00 बजे',
+            url: 'https://shreeramjanki.vercel.app/sandhya.html'
+        },
+        sangrah: {
+            heading: 'आरती संग्रह',
+            subtitle: 'विभिन्न देवी-देवताओं की आरतियाँ',
+            url: 'https://shreeramjanki.vercel.app/aartisangrah.html'
+        }
+    };
+
+    let currentPrintContext = null;
+    let printEventsBound = false;
+
+    function renderPrintSheetHtml(blocks, meta) {
+        const blocksHtml = blocks.map(block => {
+            const versesHtml = block.verses.map(v => {
+                const cls = v.style === 'highlight' ? 'print-verse-group print-highlight'
+                    : v.style === 'bold' ? 'print-verse-group print-bold'
+                    : 'print-verse-group';
+                const linesHtml = v.lines.map(l => `<p class="print-verse-line">${escapeHtml(l)}</p>`).join('');
+                return `<div class="${cls}">${linesHtml}</div>`;
+            }).join('');
+
+            return `
+                <section class="print-aarti-block">
+                    <div class="print-aarti-title"><h2>${escapeHtml(block.title)}</h2></div>
+                    <div class="print-aarti-verses">${versesHtml}</div>
+                </section>
+            `;
+        }).join('');
+
+        return `
+            <div class="print-sheet-frame">
+                <header class="print-header">
+                    <p class="print-invocation">॥ जय श्री सीताराम ॥</p>
+                    <div class="print-brand-row">
+                        <img src="gallery/applogo.png" alt="ॐ" class="print-logo">
+                        <div>
+                            <h1 class="print-temple-name">श्री राम जानकी मंदिर</h1>
+                            <p class="print-temple-loc">खेड़ी, खण्डवा (मध्य प्रदेश)</p>
+                        </div>
+                    </div>
+                    <div class="print-divider"></div>
+                    <div class="print-doc-meta">
+                        <span class="print-doc-badge">${escapeHtml(meta.heading)}</span>
+                        ${meta.subtitle ? `<span class="print-doc-sub">${escapeHtml(meta.subtitle)}</span>` : ''}
+                    </div>
+                </header>
+                <div class="print-body">${blocksHtml}</div>
+                <footer class="print-footer">
+                    <p class="print-footer-chant">🙏 ‼️ जय श्री सीताराम ‼️ 🙏</p>
+                    <p class="print-footer-url">श्री राम जानकी मंदिर, खेड़ी (खण्डवा) • https://shreeramjanki.vercel.app/</p>
+                </footer>
+            </div>
+        `;
+    }
+
+    function ensurePrintSheetEl() {
+        let el = document.getElementById('aartiPrintSheet');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'aartiPrintSheet';
+            el.className = 'aarti-print-sheet';
+            el.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(el);
+        }
+        return el;
+    }
+
+    function triggerAartiPrint(blocks, meta) {
+        const sheet = ensurePrintSheetEl();
+        sheet.innerHTML = renderPrintSheetHtml(blocks, meta);
+
+        // Temporarily force light theme attributes during print so even Dark Mode users get crisp light paper print
+        const htmlEl = document.documentElement;
+        const prevTheme = htmlEl.getAttribute('data-theme') || 'light';
+        const prevScheme = htmlEl.style.colorScheme;
+        const prevBg = htmlEl.style.backgroundColor;
+
+        htmlEl.setAttribute('data-theme', 'light');
+        htmlEl.style.colorScheme = 'light';
+        htmlEl.style.backgroundColor = '#FFFFFF';
+        document.body.classList.add('printing-aarti');
+
+        const restore = () => {
+            htmlEl.setAttribute('data-theme', prevTheme);
+            htmlEl.style.colorScheme = prevScheme;
+            htmlEl.style.backgroundColor = prevBg;
+            document.body.classList.remove('printing-aarti');
+            window.removeEventListener('afterprint', restore);
+        };
+        window.addEventListener('afterprint', restore);
+
+        setTimeout(() => {
+            window.print();
+            // Safety restore if browser does not fire afterprint
+            setTimeout(restore, 800);
+        }, 60);
+    }
+
+    function buildSingleAartiWhatsAppUrl(block, pageUrl, anchorId) {
+        const plainLyrics = block.verses.map(v => v.lines.join('\n')).join('\n\n');
+        const link = `${pageUrl}#${anchorId}`;
+        const fullMsg = `🙏 *${block.title}* 🙏\n\n${plainLyrics}\n\n— श्री राम जानकी मंदिर, खेड़ी (खण्डवा)\n${link}`;
+
+        // Keep URL safely within mobile WhatsApp/browser limits
+        if (encodeURIComponent(fullMsg).length <= 5800) {
+            return `https://wa.me/?text=${encodeURIComponent(fullMsg)}`;
+        }
+
+        const previewLyrics = block.verses.slice(0, 3).map(v => v.lines.join('\n')).join('\n\n');
+        const shortMsg = `🙏 *${block.title}* 🙏\n\n${previewLyrics}\n\n...\n📖 पूरी आरती यहाँ पढ़ें:\n${link}\n\n— श्री राम जानकी मंदिर, खेड़ी (खण्डवा)`;
+        return `https://wa.me/?text=${encodeURIComponent(shortMsg)}`;
+    }
+
+    function buildCollectionWhatsAppUrl(blocks, meta) {
+        const titlesList = blocks.map((b, i) => `${i + 1}. ${b.title.replace(/!/g, '').trim()}`).join('\n');
+        const msg = `🙏 *${meta.heading} — श्री राम जानकी मंदिर, खेड़ी (खण्डवा)* 🙏\n🕒 ${meta.subtitle}\n\n✨ शामिल आरतियाँ एवं स्तुतियाँ:\n${titlesList}\n\n📖 पूरी ${meta.heading} यहाँ पढ़ें:\n${meta.url}`;
+        return `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+
     async function loadAartiPage(pageKey) {
         const container = document.getElementById('aartiContainer');
         const toolbarHost = document.getElementById('aartiToolbar');
         if (!container) return;
+
+        const meta = PAGE_META[pageKey] || PAGE_META.sangrah;
+        const isPerAartiActions = pageKey === 'sangrah';
 
         try {
             const manifest = await cachedFetchJson('content/aarti/manifest.json');
@@ -224,12 +356,35 @@
                 return;
             }
 
-            // Build Toolbar: Search + Quick Jump Pills
+            // Store for Ctrl+P native print support
+            currentPrintContext = { blocks: allBlocks, meta };
+            if (!printEventsBound) {
+                printEventsBound = true;
+                window.addEventListener('beforeprint', () => {
+                    if (currentPrintContext && !document.body.classList.contains('printing-aarti')) {
+                        const sheet = ensurePrintSheetEl();
+                        sheet.innerHTML = renderPrintSheetHtml(currentPrintContext.blocks, currentPrintContext.meta);
+                    }
+                });
+            }
+
+            // Build Toolbar: Search + (Page-level Print & WhatsApp for Pratah/Sandhya ONLY) + Quick Jump Pills
             if (toolbarHost) {
                 const pillsHtml = allBlocks.map((b, i) => {
                     const cleanLabel = b.title.replace(/!/g, '').trim();
                     return `<a href="#${slugify(b.title, i)}" class="aarti-jump-pill">${escapeHtml(cleanLabel)}</a>`;
                 }).join('');
+
+                const pageActionsHtml = !isPerAartiActions ? `
+                    <div class="aarti-block-actions aarti-toolbar-actions">
+                        <button type="button" class="aarti-action-btn aarti-print-btn" id="pagePrintBtn">
+                            <i class="fas fa-print"></i> <span>प्रिंट करें</span>
+                        </button>
+                        <a href="${buildCollectionWhatsAppUrl(allBlocks, meta)}" target="_blank" rel="noopener" class="aarti-action-btn aarti-whatsapp-btn">
+                            <i class="fab fa-whatsapp"></i> <span>WhatsApp शेयर</span>
+                        </a>
+                    </div>
+                ` : '';
 
                 toolbarHost.innerHTML = `
                     <div class="aarti-controls">
@@ -238,13 +393,19 @@
                                 <i class="fas fa-search"></i>
                                 <input type="search" id="aartiSearchInput" placeholder="आरती खोजें..." aria-label="आरती खोजें">
                             </div>
+                            ${pageActionsHtml}
                         </div>
                         ${allBlocks.length > 1 ? `<div class="aarti-jump-list">${pillsHtml}</div>` : ''}
                     </div>
                 `;
+
+                const pagePrintBtn = document.getElementById('pagePrintBtn');
+                if (pagePrintBtn) {
+                    pagePrintBtn.addEventListener('click', () => triggerAartiPrint(allBlocks, meta));
+                }
             }
 
-            // Render Aarti Blocks
+            // Render Aarti Blocks (Per-Aarti Print & WhatsApp ONLY on Aarti Sangrah)
             container.innerHTML = allBlocks.map((block, idx) => {
                 const versesHtml = block.verses.map(v => {
                     const cls = v.style === 'highlight' ? 'verse-group highlight'
@@ -254,72 +415,44 @@
                     return `<div class="${cls}">${linesHtml}</div>`;
                 }).join('');
 
-                /* FUTURE FEATURE: WhatsApp Share & Copy Buttons — uncomment below when needed
-                const plainLyrics = block.verses.map(v => v.lines.join('\n')).join('\n\n');
-                const shareMessage = `🙏 *${block.title}* 🙏\n\n${plainLyrics}\n\n— श्री राम जानकी मंदिर, खेड़ी (खण्डवा)\nhttps://shreeramjanki.vercel.app/`;
-                const waUrl = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
-                const actionsHtml = `
+                const anchorId = slugify(block.title, idx);
+                const blockActionsHtml = isPerAartiActions ? `
                     <div class="aarti-block-actions">
-                        <a href="${waUrl}" target="_blank" rel="noopener" class="aarti-action-btn aarti-whatsapp-btn">
+                        <button type="button" class="aarti-action-btn aarti-print-btn" data-print-index="${idx}">
+                            <i class="fas fa-print"></i> <span>प्रिंट करें</span>
+                        </button>
+                        <a href="${buildSingleAartiWhatsAppUrl(block, meta.url, anchorId)}" target="_blank" rel="noopener" class="aarti-action-btn aarti-whatsapp-btn">
                             <i class="fab fa-whatsapp"></i> <span>WhatsApp शेयर</span>
                         </a>
-                        <button type="button" class="aarti-action-btn aarti-copy-btn" data-copy-index="${idx}">
-                            <i class="far fa-copy"></i> <span>कॉपी करें</span>
-                        </button>
                     </div>
-                `;
-                */
+                ` : '';
 
                 return `
-                    <article class="aarti-block" id="${slugify(block.title, idx)}" data-search="${escapeHtml(block.title.toLowerCase())}">
+                    <article class="aarti-block" id="${anchorId}" data-search="${escapeHtml(block.title.toLowerCase())}">
                         <div class="aarti-block-header">
                             <h2>${escapeHtml(block.title)}</h2>
-                            <!-- FUTURE FEATURE: Insert \${actionsHtml} here when re-enabling WhatsApp Share & Copy -->
+                            ${blockActionsHtml}
                         </div>
                         <div class="aarti-verses">${versesHtml}</div>
                     </article>
                 `;
             }).join('');
 
-            /* FUTURE FEATURE: Copy Button Handler — uncomment when re-enabling Copy button
-            container.querySelectorAll('[data-copy-index]').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const idx = parseInt(btn.getAttribute('data-copy-index'), 10);
-                    const block = allBlocks[idx];
-                    if (!block) return;
-                    const plainLyrics = block.verses.map(v => v.lines.join('\n')).join('\n\n');
-                    const copyText = `🙏 ${block.title} 🙏\n\n${plainLyrics}\n\n— श्री राम जानकी मंदिर, खेड़ी (खण्डवा)\nhttps://shreeramjanki.vercel.app/`;
-
-                    let ok = false;
-                    try {
-                        if (navigator.clipboard && navigator.clipboard.writeText) {
-                            await navigator.clipboard.writeText(copyText);
-                            ok = true;
-                        }
-                    } catch (_) {}
-
-                    if (!ok) {
-                        const ta = document.createElement('textarea');
-                        ta.value = copyText;
-                        ta.style.position = 'fixed';
-                        ta.style.opacity = '0';
-                        document.body.appendChild(ta);
-                        ta.select();
-                        try { ok = document.execCommand('copy'); } catch (_) {}
-                        ta.remove();
-                    }
-
-                    if (ok) {
-                        btn.classList.add('copied');
-                        btn.querySelector('span').textContent = 'कॉपी हो गया ✓';
-                        setTimeout(() => {
-                            btn.classList.remove('copied');
-                            btn.querySelector('span').textContent = 'कॉपी करें';
-                        }, 2000);
-                    }
+            // Wire Per-Aarti Print Buttons (Aarti Sangrah)
+            if (isPerAartiActions) {
+                container.querySelectorAll('[data-print-index]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const idx = parseInt(btn.getAttribute('data-print-index'), 10);
+                        const block = allBlocks[idx];
+                        if (!block) return;
+                        triggerAartiPrint([block], {
+                            heading: 'आरती संग्रह',
+                            subtitle: block.title.replace(/!/g, '').trim(),
+                            url: meta.url
+                        });
+                    });
                 });
-            });
-            */
+            }
 
             // Wire search filter
             const searchInput = document.getElementById('aartiSearchInput');

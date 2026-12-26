@@ -4,7 +4,7 @@
 // with offline cache fallback for Aartis and UI assets.
 // ============================================
 
-const CACHE_NAME = 'srjm-mandir-v8';
+const CACHE_NAME = 'srjm-mandir-v9';
 const CORE_ASSETS = [
     '/',
     '/index.html',
@@ -25,6 +25,8 @@ const CORE_ASSETS = [
     '/gallery/icon-512.png',
     '/gallery/icon-maskable-192.png',
     '/gallery/icon-maskable-512.png',
+    '/gallery/gurudev.jpg',
+    '/shankh.mp3',
     '/content/site-config.json',
     '/content/aarti/manifest.json',
     '/content/aarti/pratah.txt',

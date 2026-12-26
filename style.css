@@ -2868,12 +2868,14 @@ body.menu-open {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 1rem;
+    gap: 0.85rem;
+    flex-wrap: wrap;
 }
 
 .aarti-search-wrap {
-    width: 100%;
-    max-width: 460px;
+    flex: 1;
+    min-width: 220px;
+    max-width: 440px;
     position: relative;
     display: flex;
     align-items: center;
@@ -3339,10 +3341,10 @@ body {
     transform: scale(1.06);
 }
 
-/* Aarti Block Header with Unified WhatsApp Share & Copy Buttons */
+/* Aarti Block & Toolbar Unified Print & WhatsApp Share Buttons */
 .aarti-block-header {
     flex-direction: column;
-    gap: 0.95rem;
+    gap: 0.85rem;
 }
 
 .aarti-block-actions {
@@ -3357,23 +3359,42 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    min-width: 118px;
-    height: 31px;
-    padding: 0 12px;
+    gap: 6px;
+    min-width: 122px;
+    height: 33px;
+    padding: 0 13px;
     border-radius: 20px;
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 600;
     font-family: var(--font-body);
     text-decoration: none;
     cursor: pointer;
     border: 1.5px solid transparent;
-    transition: all 0.25s ease;
-    box-shadow: var(--shadow-sm);
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    box-shadow: none;
 }
 
 .aarti-action-btn i {
-    font-size: 0.82rem;
+    font-size: 0.84rem;
+}
+
+.aarti-print-btn {
+    background: rgba(232, 93, 4, 0.1);
+    color: var(--accent-primary);
+    border-color: rgba(232, 93, 4, 0.42);
+}
+
+[data-theme="dark"] .aarti-print-btn {
+    background: rgba(255, 159, 69, 0.14);
+    color: var(--accent-primary);
+    border-color: rgba(255, 159, 69, 0.45);
+}
+
+.aarti-print-btn:hover {
+    background: var(--accent-primary);
+    color: #fff;
+    border-color: var(--accent-primary);
+    transform: translateY(-1px);
 }
 
 .aarti-whatsapp-btn {
@@ -3392,29 +3413,207 @@ body {
     background: #1FA855;
     color: #fff;
     border-color: #1FA855;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 14px rgba(37, 211, 102, 0.32);
+    transform: translateY(-1px);
 }
 
-.aarti-copy-btn {
-    background: rgba(232, 93, 4, 0.1);
-    color: var(--accent-primary);
-    border-color: rgba(232, 93, 4, 0.42);
+/* ============================================
+   Aarti Print Sheet (Hidden on Screen, Gorgeous Light-Theme Only on Print)
+   ============================================ */
+.aarti-print-sheet {
+    display: none;
 }
 
-[data-theme="dark"] .aarti-copy-btn {
-    background: rgba(255, 159, 69, 0.15);
-    color: var(--accent-primary);
-    border-color: rgba(255, 159, 69, 0.45);
-}
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 13mm 14mm;
+    }
 
-.aarti-copy-btn:hover,
-.aarti-copy-btn.copied {
-    background: var(--accent-primary);
-    color: #fff;
-    border-color: var(--accent-primary);
-    transform: translateY(-2px);
-    box-shadow: 0 5px 14px rgba(232, 93, 4, 0.3);
+    html,
+    body,
+    html[data-theme="dark"],
+    html[data-theme="light"] {
+        background: #FFFFFF !important;
+        color: #1A1A1A !important;
+        color-scheme: light !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    body > *:not(#aartiPrintSheet) {
+        display: none !important;
+    }
+
+    #aartiPrintSheet {
+        display: block !important;
+        background: #FFFFFF !important;
+        color: #1A1A1A !important;
+        font-family: 'Tiro Devanagari Hindi', 'Hind Vadodara', serif !important;
+    }
+
+    .print-sheet-frame {
+        border: 2px solid #D95304;
+        outline: 1px solid #F4B183;
+        outline-offset: 4px;
+        border-radius: 10px;
+        padding: 18px 22px 16px;
+        background: #FFFFFF;
+    }
+
+    .print-header {
+        text-align: center;
+        margin-bottom: 16px;
+    }
+
+    .print-invocation {
+        font-size: 11pt;
+        font-weight: 700;
+        color: #C84B04;
+        letter-spacing: 0.6px;
+        margin-bottom: 6px;
+    }
+
+    .print-brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .print-logo {
+        width: 38px;
+        height: 38px;
+        object-fit: contain;
+    }
+
+    .print-temple-name {
+        font-size: 20pt;
+        font-weight: 700;
+        color: #B83804;
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    .print-temple-loc {
+        font-size: 10pt;
+        color: #5C4738;
+        margin: 2px 0 0;
+    }
+
+    .print-divider {
+        height: 3px;
+        margin: 10px auto 12px;
+        width: 78%;
+        border-top: 2px solid #D95304;
+        border-bottom: 1px solid #F4A261;
+    }
+
+    .print-doc-meta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .print-doc-badge {
+        display: inline-block;
+        padding: 3px 14px;
+        border-radius: 20px;
+        background: #FFF3E6;
+        border: 1px solid #E88940;
+        color: #B83804;
+        font-size: 11pt;
+        font-weight: 700;
+    }
+
+    .print-doc-sub {
+        font-size: 10.5pt;
+        color: #4A3728;
+        font-weight: 600;
+    }
+
+    .print-aarti-block {
+        margin-top: 16px;
+        margin-bottom: 18px;
+    }
+
+    .print-aarti-title {
+        text-align: center;
+        background: #FFF6EC;
+        border: 1px solid #EFA873;
+        border-radius: 8px;
+        padding: 6px 14px;
+        margin-bottom: 12px;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    .print-aarti-title h2 {
+        font-size: 14.5pt;
+        font-weight: 700;
+        color: #B83804;
+        margin: 0;
+    }
+
+    .print-verse-group {
+        text-align: center;
+        margin-bottom: 10px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .print-verse-group.print-highlight {
+        background: #FFF8F0;
+        border-left: 3px solid #D95304;
+        border-right: 3px solid #D95304;
+        border-radius: 6px;
+        padding: 7px 12px;
+    }
+
+    .print-verse-group.print-highlight .print-verse-line {
+        color: #B83804;
+        font-weight: 700;
+    }
+
+    .print-verse-group.print-bold .print-verse-line {
+        font-weight: 700;
+        color: #111111;
+    }
+
+    .print-verse-line {
+        font-size: 12.5pt;
+        line-height: 1.82;
+        color: #1A1A1A;
+        margin: 0;
+    }
+
+    .print-footer {
+        margin-top: 18px;
+        padding-top: 10px;
+        border-top: 1.5px solid #E8965A;
+        text-align: center;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .print-footer-chant {
+        font-size: 11.5pt;
+        font-weight: 700;
+        color: #B83804;
+        margin: 0 0 3px;
+    }
+
+    .print-footer-url {
+        font-size: 9pt;
+        color: #5C4738;
+        margin: 0;
+    }
 }
 
 /* ============================================
